@@ -14,7 +14,7 @@ The Art of PostgreSQL for 19, we ran the queries it teaches on 19.0 and on
 18.6, and read the final release notes against them. This article is what
 we found, limited to what 19 changes: 7 headline features withdrawn before
 the release, 11 changes that reach SQL you already wrote, about 20 new
-features, and a 7-step checklist for the upgrade.
+features, and an 8-step checklist for the upgrade.
 
 The release-day posts mostly lead with `REPACK`, plan advice and `ON
 CONFLICT DO SELECT`. For SQL that already exists, the change with the most
@@ -531,8 +531,13 @@ neighbouring questions:
   has two plans and only one of them is slow, these counts are the first
   clue.
 - **Extended statistics can travel with a dump.** `pg_dump --statistics`
-  now includes them. `pg_restore_extended_stats()` and
-  `pg_clear_extended_stats()` manage them directly.
+  now includes them, and the commit reads them from servers as old as 10.
+  A plain `pg_dump` leaves statistics out: `--no-statistics` is the
+  default. `pg_upgrade` is the other way round: it runs `pg_dump
+  --statistics` unless told `--no-statistics`, so an upgrade to 19 carries
+  extended statistics along with the per-column ones.
+  `pg_restore_extended_stats()` and `pg_clear_extended_stats()` manage
+  them directly.
 - **`CREATE STATISTICS` accepts virtual generated columns.** A computed
   column that is never stored can now carry extended statistics, like any
   other column.
@@ -614,4 +619,9 @@ checklist:
 6. **Strings:** find the applications and scripts that set
    `standard_conforming_strings` or `escape_string_warning`, take dumps
    with 19's `pg_dump`, and move backslash escapes to `E'…'` strings.
-7. **Replicas:** give `WAIT FOR LSN` a `TIMEOUT` until 19.1.
+7. **Statistics:** after `pg_upgrade`, the planner statistics are in
+   place, extended ones included. The activity counters that trigger
+   autovacuum start over, and the `pg_upgrade` documentation recommends
+   `vacuumdb --all --analyze-only` to refresh them. After a dump and
+   restore, use 19's `pg_dump --statistics`, or run `ANALYZE`.
+8. **Replicas:** give `WAIT FOR LSN` a `TIMEOUT` until 19.1.
