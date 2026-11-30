@@ -416,8 +416,30 @@ notes limit it to ICU and builtin clusters.
 
 `lag()`, `lead()`, `first_value()`, `last_value()` and `nth_value()` accept
 `IGNORE NULLS`. Carrying the last known value forward, a step in many
-gaps-and-islands queries, now fits in a single window call. The September
-article has a worked example on Räikkönen's 2017 season.
+gaps-and-islands queries, now fits in a single window call. Here is the
+query from Kimi Räikkönen's 2017 season, where a DNF leaves a `NULL`
+finishing position at the Spanish Grand Prix:
+
+```sql
+  select races.round,
+         races.name,
+         results.position as finish,
+         lag(results.position) over(order by races.round) as prev_plain,
+         lag(results.position) ignore nulls over(
+                                                 order by races.round
+                                            ) as prev_ignore_nulls
+    from f1db.results
+    join f1db.races using(raceid)
+    join f1db.drivers using(driverid)
+   where drivers.surname = 'Räikkönen'
+     and extract(year from races.date) = 2017
+order by races.round
+   limit 8;
+```
+
+Read [Getting Ready for PostgreSQL
+19](/blog/2026/09/getting-ready-for-postgresql-19/#window-functions-ignore-nulls)
+for the result and how the two columns differ after the DNF.
 
 ### Get-or-create in one statement
 
