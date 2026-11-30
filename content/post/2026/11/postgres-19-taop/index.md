@@ -613,18 +613,21 @@ neighbouring questions:
 
 ## What we find most interesting
 
-**The schema as planner input.** Our 2019 talk on [Data Modeling,
-Normalization and
+**The schema as planner input.** Postgres has read constraints for a long
+time. Since 9.0 it removes a `LEFT JOIN` to a unique key that the query
+never reads. Since 9.1 a `GROUP BY` on a primary key lets the select list
+use the table's other columns, and The Art of PostgreSQL has its readers
+fix the Chinook primary key first, "as PostgreSQL implements *group by*
+inference". Since 9.6 foreign keys inform join size estimates. The 2019
+talk [Data Modeling, Normalization and
 Denormalization](/conf/fosdem-2019-data-modeling-normalization-and-denormalisation/)
 has a slide titled "Constraints are Guarantees", and quotes Fred Brooks:
-"Show me your tables, and I won't usually need your flowcharts." The
-argument was that constraints belong in the database: they document the
-model, and they keep bad data out wherever the writes come from. Postgres
-19 adds a third reason: the planner reads those guarantees too. Most of the
-planner work in this release reads nullability, and a column declared `NOT
-NULL` now changes plans, while a `CHECK` that says the same thing leaves
-them as they were. When someone asks whether a constraint is worth the
-trouble, there is now a plan to show them.
+"Show me your tables, and I won't usually need your flowcharts." Postgres
+19 adds nullability to the list. Most of the planner work in this release
+reads it, and a column declared `NOT NULL` now changes plans, while a
+`CHECK` that says the same thing leaves them as they were. When someone
+asks whether a constraint is worth the trouble, there is now one more plan
+to show them.
 
 **Plan stability as a set of tools.** Plan advice gets the attention, but
 19 also counts generic and custom plans, can carry extended statistics
