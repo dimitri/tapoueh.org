@@ -4,6 +4,7 @@ date      = "2026-09-15T18:27:53+0200"
 tags      = ["PostgreSQL", "SQL", "Performance"]
 categories = ["PostgreSQL", "Performance"]
 icon      = "🐘"
+thumbnailImage = "/img/postgresql-19.svg"
 +++
 
 There is a conversation that happens in every PostgreSQL shop eventually. A
