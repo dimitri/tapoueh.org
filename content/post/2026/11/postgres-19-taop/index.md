@@ -520,6 +520,49 @@ copy (select driverid, code, surname
 ]
 ```
 
+### Case-insensitive JSON lookups with an index
+
+19 adds string methods to jsonpath: `lower()`, `upper()`, `initcap()`,
+`ltrim()`, `rtrim()`, `btrim()`, `replace()` and `split_part()`. They are
+immutable, like the SQL functions they call, so a jsonpath expression that
+uses them can go in an index. The Lab's `magic.cards` table holds Magic: The
+Gathering cards as `jsonb`, with arrays such as `subtypes`. Here's a
+case-insensitive index over them:
+
+```sql
+create index cards_subtypes_lower
+    on magic.cards
+ using gin ((jsonb_path_query_array(data, '$.subtypes[*].lower()')));
+```
+
+18.6 rejects the path before it gets to the index:
+
+```results
+ERROR:  syntax error at or near "(" of jsonpath input
+```
+
+On 19.0 the index builds, and a query that repeats the expression uses it:
+
+```sql
+explain (costs off)
+ select data->>'name' as name
+   from magic.cards
+  where jsonb_path_query_array(data, '$.subtypes[*].lower()') @> '["cleric"]';
+```
+
+```results
+                                                             QUERY PLAN
+------------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on cards
+   Recheck Cond: (jsonb_path_query_array(data, '$."subtypes"[*].lower()'::jsonpath, '{}'::jsonb, false) @> '["cleric"]'::jsonb)
+   ->  Bitmap Index Scan on cards_subtypes_lower
+         Index Cond: (jsonb_path_query_array(data, '$."subtypes"[*].lower()'::jsonpath, '{}'::jsonb, false) @> '["cleric"]'::jsonb)
+```
+
+The query finds 534 of the 34,207 cards. On 18, lowercasing every element of
+a JSON array inside an index takes a helper function of your own, declared
+immutable.
+
 ### Keeping a good plan
 
 The [plan advice article](/blog/2026/09/plan-advice-in-postgresql-19/)
@@ -555,9 +598,7 @@ neighbouring questions:
   - it takes a short exclusive lock at the end.
 - **Constraints:** `ALTER CONSTRAINT … [NOT] ENFORCED` now works on `CHECK`
   constraints.
-- **SQL/JSON:** the jsonpath string methods (`lower()`, `split_part()`, and
-  so on) are immutable, so they can go in an expression index. `IS JSON`
-  now works on domains.
+- **SQL/JSON:** `IS JSON` now works on domains.
 - **Replication:**
   - `WAIT FOR LSN` gives read-your-writes on a standby. In 19.0 it can
     hang when the target LSN falls on a WAL page boundary. The fix is in
