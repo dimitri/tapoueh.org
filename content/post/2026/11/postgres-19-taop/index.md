@@ -613,13 +613,18 @@ neighbouring questions:
 
 ## What we find most interesting
 
-**The schema as planner input.** We have long argued that constraints
-belong in the database: they document the model, and they keep bad data out
-wherever the writes come from. Postgres 19 adds a third argument. Most of
-the planner work in this release reads nullability, and a column declared
-`NOT NULL` now changes plans, while a `CHECK` that says the same thing
-leaves them as they were. When someone asks whether a constraint is worth
-the trouble, there is now a plan to show them.
+**The schema as planner input.** Our 2019 talk on [Data Modeling,
+Normalization and
+Denormalization](/conf/fosdem-2019-data-modeling-normalization-and-denormalisation/)
+has a slide titled "Constraints are Guarantees", and quotes Fred Brooks:
+"Show me your tables, and I won't usually need your flowcharts." The
+argument was that constraints belong in the database: they document the
+model, and they keep bad data out wherever the writes come from. Postgres
+19 adds a third reason: the planner reads those guarantees too. Most of the
+planner work in this release reads nullability, and a column declared `NOT
+NULL` now changes plans, while a `CHECK` that says the same thing leaves
+them as they were. When someone asks whether a constraint is worth the
+trouble, there is now a plan to show them.
 
 **Plan stability as a set of tools.** Plan advice gets the attention, but
 19 also counts generic and custom plans, can carry extended statistics
