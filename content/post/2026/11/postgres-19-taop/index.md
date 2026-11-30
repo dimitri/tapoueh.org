@@ -385,9 +385,16 @@ notes limit it to ICU and builtin clusters.
   with the number of concurrent reporting sessions in mind. The same role
   keeps the server defaults in other databases, new sessions pick the
   settings up, and psql's `\drds` lists them.
-- **Subplans have new names.** `SubPlan 1` is now `SubPlan expr_1`,
-  `SubPlan any_1` or `exists_1`, depending on what the subplan computes.
-  Scripts and tools that read `EXPLAIN` text should expect the new names.
+- **Subplans have new names.** SubPlans and InitPlans are now named after
+  what they compute. On the same query, with a scalar subquery, a `NOT IN`,
+  an `EXISTS` and an `InitPlan`, 18 prints `SubPlan 1`, `SubPlan 2`,
+  `SubPlan 4` and `InitPlan 5`, and 19 prints `SubPlan expr_1`, `SubPlan
+  any_1`, `SubPlan exists_to_any_1` and `InitPlan expr_2`. Scripts and
+  tools that read `EXPLAIN` text should expect the new names. Our own
+  [sqlfmt](https://github.com/dimitri/sqlfmt) handles them: its parser
+  takes any name after `SubPlan`, `InitPlan` or `CTE`, and `sqlfmt explain
+  diff` between the 18 and 19 plans of that query reports the structure
+  unchanged.
 - **`standard_conforming_strings` is locked to `on`.** The default has been
   `on` since 9.1, fifteen years ago, and 19 retires the legacy syntax where
   a backslash escapes characters inside a plain `'…'` literal. The
