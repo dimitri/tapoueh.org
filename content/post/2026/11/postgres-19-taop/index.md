@@ -12,7 +12,9 @@ September, in [Getting Ready for PostgreSQL
 PostgreSQL 19](/blog/2026/09/plan-advice-in-postgresql-19/). Before updating
 The Art of PostgreSQL for 19, we ran the queries it teaches on 19.0 and on
 18.6, and read the final release notes against them. This article is what
-we found, limited to what 19 changes.
+we found, limited to what 19 changes: 7 headline features withdrawn before
+the release, 11 changes that reach SQL you already wrote, about 20 new
+features, and a 7-step checklist for the upgrade.
 
 The release-day posts mostly lead with `REPACK`, plan advice and `ON
 CONFLICT DO SELECT`. For SQL that already exists, the change with the most
@@ -27,50 +29,6 @@ Every query below ran on Postgres 19.0 with the Lab's f1db data, and on
 <!--more-->
 
 <!--toc-->
-
----
-
-## TL;DR
-
-- **7 headline features were withdrawn after the first beta:**
-  - non-text output formats for `pg_dumpall`;
-  - `GROUP BY ALL`;
-  - `ALTER TABLE … MERGE/SPLIT PARTITION(S)`;
-  - SQL/PGQ property graphs;
-  - `pg_get_role_ddl()` and its siblings;
-  - `UPDATE/DELETE … FOR PORTION OF`;
-  - online enabling and disabling of data checksums.
-- **9 changes reach SQL you already wrote:**
-  - `NOT IN` over `NOT NULL` columns runs as an anti join;
-  - `LEFT JOIN … WHERE col IS NULL` runs as an anti join when `col` is
-    declared `NOT NULL`;
-  - a `GROUP BY` over a join can aggregate below the join;
-  - `json_array(select …)` over no rows returns `[]`;
-  - `random(timestamptz, timestamptz)` is built in, and takes precedence
-    over a function of yours with the same signature;
-  - JIT is off by default;
-  - `EXPLAIN` names subplans `expr_1`, `any_1` and `exists_1`;
-  - full-text search and `pg_trgm` indexes need a rebuild after
-    `pg_upgrade` on some ICU and builtin databases, and Snowball stems
-    change;
-  - `standard_conforming_strings` is always on.
-- **12 new SQL features, covered below:**
-  - `lag()`, `lead()`, `first_value()`, `last_value()` and `nth_value()`
-    with `ignore nulls`;
-  - `insert … on conflict do select … returning`;
-  - `create schema` with forward foreign key references;
-  - `copy … from … (on_error set_null)`;
-  - `copy … from … (header 2)`;
-  - `copy … to … (format json)`;
-  - `repack (concurrently)`;
-  - `alter table … alter constraint … [not] enforced` on `check`
-    constraints;
-  - `range_minus_multi()`;
-  - `wait for lsn`;
-  - `create statistics` on virtual generated columns;
-  - `explain (analyze, io)`.
-- **1 bug to know about in 19.0:** `WAIT FOR LSN` can hang on a WAL page
-  boundary. The fix ships in 19.1; until then, give it a `TIMEOUT`.
 
 ---
 
@@ -248,6 +206,60 @@ catalog is what these rewrites read. Since 18, `ALTER TABLE … ADD CONSTRAINT
 … NOT NULL col NOT VALID`, followed by a `VALIDATE` in its own transaction,
 gives the same short lock and a real `NOT NULL` constraint.
 
+### Eager aggregation
+
+The classic advice for reports is "aggregate, then join": when you sum
+points per constructor, sum them per `constructorid` first and join the
+names afterwards. In 19 the planner can do that by itself, and
+`enable_eager_aggregate` is on by default:
+
+```sql
+explain (costs off)
+  select c.name, sum(r.points)
+    from f1db.results r
+         join f1db.constructors c using (constructorid)
+group by c.name;
+```
+
+On 18.6, all 26,576 results go through the join before the aggregate:
+
+```results
+                       QUERY PLAN
+--------------------------------------------------------
+ HashAggregate
+   Group Key: c.name
+   ->  Hash Join
+         Hash Cond: (r.constructorid = c.constructorid)
+         ->  Seq Scan on results r
+         ->  Hash
+               ->  Seq Scan on constructors c
+```
+
+On 19.0, a `Partial HashAggregate` reduces them to one row per constructor
+below the join, and a `Finalize` step merges the groups that share a name:
+
+```results
+                          QUERY PLAN
+--------------------------------------------------------------
+ Finalize GroupAggregate
+   Group Key: c.name
+   ->  Sort
+         Sort Key: c.name
+         ->  Hash Join
+               Hash Cond: (r.constructorid = c.constructorid)
+               ->  Partial HashAggregate
+                     Group Key: r.constructorid
+                     ->  Seq Scan on results r
+               ->  Hash
+                     ->  Seq Scan on constructors c
+```
+
+Partial and Finalize nodes used to come with parallel query. They now show
+up in a plan with no parallel workers. Aggregating before the join by hand
+still matters: when a join multiplies rows and would count some of them
+twice, aggregating first changes the result, and the planner keeps the
+result of your query as written.
+
 ### Built-in functions can shadow yours
 
 19 adds `random(timestamptz, timestamptz)`, along with versions for `date`
@@ -356,60 +368,6 @@ notes limit it to ICU and builtin clusters.
 ---
 
 ## What 19 adds
-
-### Eager aggregation
-
-The classic advice for reports is "aggregate, then join": when you sum
-points per constructor, sum them per `constructorid` first and join the
-names afterwards. In 19 the planner can do that by itself, and
-`enable_eager_aggregate` is on by default:
-
-```sql
-explain (costs off)
-  select c.name, sum(r.points)
-    from f1db.results r
-         join f1db.constructors c using (constructorid)
-group by c.name;
-```
-
-On 18.6, all 26,576 results go through the join before the aggregate:
-
-```results
-                       QUERY PLAN
---------------------------------------------------------
- HashAggregate
-   Group Key: c.name
-   ->  Hash Join
-         Hash Cond: (r.constructorid = c.constructorid)
-         ->  Seq Scan on results r
-         ->  Hash
-               ->  Seq Scan on constructors c
-```
-
-On 19.0, a `Partial HashAggregate` reduces them to one row per constructor
-below the join, and a `Finalize` step merges the groups that share a name:
-
-```results
-                          QUERY PLAN
---------------------------------------------------------------
- Finalize GroupAggregate
-   Group Key: c.name
-   ->  Sort
-         Sort Key: c.name
-         ->  Hash Join
-               Hash Cond: (r.constructorid = c.constructorid)
-               ->  Partial HashAggregate
-                     Group Key: r.constructorid
-                     ->  Seq Scan on results r
-               ->  Hash
-                     ->  Seq Scan on constructors c
-```
-
-Partial and Finalize nodes used to come with parallel query. They now show
-up in a plan with no parallel workers. Aggregating before the join by hand
-still matters: when a join multiplies rows and would count some of them
-twice, aggregating first changes the result, and the planner keeps the
-result of your query as written.
 
 ### Window functions that skip NULLs
 
