@@ -362,8 +362,13 @@ notes limit it to ICU and builtin clusters.
    []
   ```
 
-- **JIT is off by default.** Plans print a `JIT:` block only after `set jit
-  = on`, and any example that shows JIT compilation needs that line.
+- **JIT is off by default.** The planner used to switch it on from cost
+  estimates, and on queries that run fast anyway, compiling could take
+  longer than the query itself. A few more rows in a table were enough to
+  cross `jit_above_cost` and make a query suddenly slower. Servers that
+  kept the default lose that performance cliff. Servers that run many large
+  analytical queries now set `jit = on` themselves, for example with `alter
+  database … set jit = on` or the same per role.
 - **Subplans have new names.** `SubPlan 1` is now `SubPlan expr_1`,
   `SubPlan any_1` or `exists_1`, depending on what the subplan computes.
   Scripts and tools that read `EXPLAIN` text should expect the new names.
@@ -550,7 +555,8 @@ checklist:
    full-text indexes to pick up the new stems. On the ICU and builtin
    databases described above, rebuild the `pg_trgm` indexes too.
 4. **Plans:** compare the plans of your important queries, for anti joins
-   and eager aggregation, and set `jit = on` where you relied on JIT.
+   and eager aggregation, and set `jit = on` for the databases or roles
+   that run large analytical queries.
 5. **Output:** check code that reads `json_array()` over a query that can
    return no rows, and tools that parse `EXPLAIN` subplan names.
 6. **Data loading:** convert backslash-escaped strings before loading them.
