@@ -1,5 +1,5 @@
 +++
-title     = "What Postgres 19 changes in The Art of PostgreSQL"
+title     = "What PostgreSQL 19 Changes in the SQL We Already Wrote"
 date      = "2026-11-30T12:00:00+0100"
 tags      = ["PostgreSQL", "SQL", "Performance"]
 categories = ["PostgreSQL", "SQL"]
@@ -9,59 +9,19 @@ icon      = "🐘"
 Postgres 19.0 was released on November 19. We covered the beta in
 September, in [Getting Ready for PostgreSQL
 19](/blog/2026/09/getting-ready-for-postgresql-19/) and [Plan Advice in
-PostgreSQL 19](/blog/2026/09/plan-advice-in-postgresql-19/). With the
-release out, we're getting ready to bring The Art of PostgreSQL up to date,
-and this article is our prep work. We read the final release notes against
-the book, the six units of the Core Course, the migration course, and their
-quizzes and exercises. The review lists 22 sections of the book and 27
-sections of the courses to update. By kind of change:
-
-- **6 SQL behaviors that differ on 19:**
-  - `NOT IN` and `LEFT JOIN … WHERE … IS NULL` run as anti joins;
-  - a `GROUP BY` over a join aggregates below the join;
-  - `json_array(select …)` over no rows returns `[]`;
-  - `random(int, int)` and `random(timestamptz, timestamptz)` resolve to
-    built-ins;
-  - JIT is off by default;
-  - full-text search and `pg_trgm` indexes need a rebuild after
-    `pg_upgrade` on some ICU and builtin databases.
-- **12 SQL features to teach:**
-  - `lag()`, `lead()`, `first_value()`, `last_value()` and `nth_value()`
-    with `ignore nulls`;
-  - `insert … on conflict do select … returning`;
-  - `create schema` with forward foreign key references;
-  - `copy … (on_error set_null)`;
-  - `copy … (header 2)`;
-  - `copy … to … (format json)`;
-  - `repack (concurrently)`;
-  - `[not] enforced` on `check` constraints;
-  - `range_minus_multi()`;
-  - `wait for lsn`;
-  - `create statistics` on virtual generated columns;
-  - `explain (analyze, io)`.
-- **About 80 captured outputs to run on 19:** 8 in the book, 56 in the
-  query optimization course and 17 exercise solutions. They show new
-  subplan names, no `JIT:` block, and 18's fractional `rows=`, default
-  `Buffers:` and `Index Searches:` lines.
-- **3 version labels from earlier releases:** `uuidv7()` arrived in 18,
-  `merge … when not matched by source` in 17, and pg_stat_statements split
-  `blk_read_time` in 17.
-- **1 course section on a withdrawn feature:** the preview of `update …
-  for portion of`.
-- **7 quiz questions:** 4 to extend and 3 to add.
-
-Our readers run earlier versions too, so each change adds 19 next to what
-the material already covers.
+PostgreSQL 19](/blog/2026/09/plan-advice-in-postgresql-19/). Before updating
+The Art of PostgreSQL for 19, we ran the queries it teaches on 19.0 and on
+18.6, and read the final release notes against them. This article is what
+we found, limited to what 19 changes.
 
 The release-day posts mostly lead with `REPACK`, plan advice and `ON
-CONFLICT DO SELECT`. Our review lands somewhere else. The change with the
-most consequences for SQL material is quieter: the planner now reads your
-`NOT NULL` constraints and rewrites queries with them.
+CONFLICT DO SELECT`. For SQL that already exists, the change with the most
+consequences is quieter: the planner now reads your `NOT NULL` constraints
+and rewrites queries with them.
 
 {{< lab >}}
-Every query below ran on Postgres 19.0 with the Lab's data, and on 18.6
-wherever we compare the two. The Lab still starts Postgres 16 by default; a
-seeded image for 19 is on its way.
+Every query below ran on Postgres 19.0 with the Lab's f1db data, and on
+18.6 wherever we compare the two.
 {{< /lab >}}
 
 <!--more-->
@@ -72,26 +32,45 @@ seeded image for 19 is on its way.
 
 ## TL;DR
 
-- **`NOT IN` and `LEFT JOIN … IS NULL` now become anti joins** when
-  declared `NOT NULL` constraints prove there are no NULLs. We keep
-  recommending `NOT EXISTS` for its `NULL` semantics, and add a second
-  lesson: declare `NOT NULL` wherever it's true.
-- **Eager aggregation is on by default**, so a `GROUP BY` over a join can
-  now aggregate below the join.
-- **Built-in functions now shadow helpers we defined.** `random(int, int)`
-  has been built in since 17 and `random(timestamptz, timestamptz)` since
-  19, and both win over the book's own versions without a word.
-- **Full-text search and `pg_trgm` need a reindex after the upgrade** on
-  some ICU and builtin-collation databases, and stemmers changed. We also
-  update our explanation of the PG 18 step.
-- **Our EXPLAIN captures get a 19 run.** JIT is off by default and
-  subplans have new names, so we capture the plans on 19 too and note what
-  each version prints, 18's output changes included.
-- **To teach:** `IGNORE NULLS`, `ON CONFLICT DO SELECT`, `CREATE SCHEMA`
-  with forward references, `COPY` with `on_error set_null` and JSON output,
-  `REPACK`, and a set of tools for keeping plans stable.
-- **Previewed, then withdrawn:** a course section on `FOR PORTION OF`
-  becomes the temporal update every version supports.
+- **7 headline features were withdrawn after the first beta:**
+  - non-text output formats for `pg_dumpall`;
+  - `GROUP BY ALL`;
+  - `ALTER TABLE … MERGE/SPLIT PARTITION(S)`;
+  - SQL/PGQ property graphs;
+  - `pg_get_role_ddl()` and its siblings;
+  - `UPDATE/DELETE … FOR PORTION OF`;
+  - online enabling and disabling of data checksums.
+- **9 changes reach SQL you already wrote:**
+  - `NOT IN` over `NOT NULL` columns runs as an anti join;
+  - `LEFT JOIN … WHERE col IS NULL` runs as an anti join when `col` is
+    declared `NOT NULL`;
+  - a `GROUP BY` over a join can aggregate below the join;
+  - `json_array(select …)` over no rows returns `[]`;
+  - `random(timestamptz, timestamptz)` is built in, and takes precedence
+    over a function of yours with the same signature;
+  - JIT is off by default;
+  - `EXPLAIN` names subplans `expr_1`, `any_1` and `exists_1`;
+  - full-text search and `pg_trgm` indexes need a rebuild after
+    `pg_upgrade` on some ICU and builtin databases, and Snowball stems
+    change;
+  - `standard_conforming_strings` is always on.
+- **12 new SQL features, covered below:**
+  - `lag()`, `lead()`, `first_value()`, `last_value()` and `nth_value()`
+    with `ignore nulls`;
+  - `insert … on conflict do select … returning`;
+  - `create schema` with forward foreign key references;
+  - `copy … from … (on_error set_null)`;
+  - `copy … from … (header 2)`;
+  - `copy … to … (format json)`;
+  - `repack (concurrently)`;
+  - `alter table … alter constraint … [not] enforced` on `check`
+    constraints;
+  - `range_minus_multi()`;
+  - `wait for lsn`;
+  - `create statistics` on virtual generated columns;
+  - `explain (analyze, io)`.
+- **1 bug to know about in 19.0:** `WAIT FOR LSN` can hang on a WAL page
+  boundary. The fix ships in 19.1; until then, give it a `TIMEOUT`.
 
 ---
 
@@ -111,12 +90,10 @@ constraints and more object types inside `CREATE SCHEMA`.
 | `UPDATE/DELETE … FOR PORTION OF` | September 15 |
 | Online enabling and disabling of data checksums | September 16 |
 
-We wrote up four of them in September, with the reasons for each one. One
-of them had also made it into a course: the Reliable Aggregation course had a
-"PostgreSQL 19 preview" on `FOR PORTION OF`, written against a beta. That
-section now shows the temporal update every version supports, a delete and
-re-insert, and adds 19's `range_minus_multi()` to compute the pieces left
-over:
+We wrote up four of them in September, with the reasons for each one. We
+had also previewed `FOR PORTION OF` in a course, written against a beta.
+In 19.0 a temporal update is still a delete and re-insert of the pieces
+left over, and the new `range_minus_multi()` computes those pieces:
 
 ```sql
 select range_minus_multi(
@@ -138,17 +115,17 @@ cycle showed it seven times.
 
 ---
 
-## What 19 changes in what we teach
+## What changes in SQL you already wrote
 
 ### NOT IN becomes an anti join
 
-The book and the Advanced Joins course both warn against `NOT IN` with a
-subquery. The reason is correct and stays correct: if the subquery returns a
-single `NULL`, `x NOT IN (…)` is never true, and the query quietly returns
-nothing. Both then add a second argument: prefer `NOT EXISTS`, because that's
-the form the planner can run as a hash anti join.
+The usual advice, ours included, warns against `NOT IN` with a subquery.
+The first reason holds in 19: if the subquery returns a single `NULL`, `x
+NOT IN (…)` is never true, and the query quietly returns nothing. The second
+reason was about plans: prefer `NOT EXISTS`, because that's the form the
+planner can run as a hash anti join.
 
-That second argument changed in 19. When the planner can prove that neither
+That second reason changed in 19. When the planner can prove that neither
 side contains a `NULL`, it now converts `NOT IN` into an anti join too.
 Here's the same query on both versions. Both `driverid` columns are declared
 `NOT NULL`:
@@ -188,7 +165,7 @@ On 19.0:
 ```
 
 The proof comes from the schema. `drivers.number` is nullable, and a `NOT IN`
-over it keeps the old plan on 19:
+over it keeps the hashed SubPlan on 19:
 
 ```sql
 explain (costs off)
@@ -252,10 +229,10 @@ explain (costs off)
          ->  Seq Scan on drivers d
 ```
 
-So we keep the rule and extend the reason. Prefer `NOT EXISTS` because it
-means the same thing with or without `NULL`s, and declare `NOT NULL`
-wherever it's true, because the planner now uses it. Those two conversions are part of a
-series of changes in 19 that all read nullability:
+The advice stays, with a new reason next to it. Prefer `NOT EXISTS` because
+it means the same thing with or without `NULL`s, and declare `NOT NULL`
+wherever it's true, because the planner now uses it. Those two conversions
+are part of a series of changes in 19 that all read nullability:
 
 - `IS DISTINCT FROM` becomes plain `=` on non-nullable inputs.
 - `x IS NOT DISTINCT FROM NULL` becomes `x IS NULL`.
@@ -263,23 +240,22 @@ series of changes in 19 that all read nullability:
 - `IS TRUE` and `IS FALSE` on a non-nullable input become plain boolean
   tests.
 
-That adds a step to one of our recipes. To make a column of a large table
-`NOT NULL` without a long lock, the Data Modeling course adds `CHECK (col IS
-NOT NULL) NOT VALID` and then runs `VALIDATE CONSTRAINT`. The table ends up
-with a validated `CHECK`, while the catalog still records the column as
-nullable, and the catalog is what these rewrites read. The recipe keeps that
-form for 17 and earlier, and adds the direct form available since 18: `ALTER
-TABLE … ADD CONSTRAINT … NOT NULL col NOT VALID`, followed by a `VALIDATE`
-in its own transaction. On 19, that's the form the planner reads.
+So the way a column becomes `NOT NULL` now matters. A common recipe for a
+large table adds `CHECK (col IS NOT NULL) NOT VALID` and then runs
+`VALIDATE CONSTRAINT`, which avoids a long lock. The result is a validated
+`CHECK`, while the catalog still records the column as nullable, and the
+catalog is what these rewrites read. Since 18, `ALTER TABLE … ADD CONSTRAINT
+… NOT NULL col NOT VALID`, followed by a `VALIDATE` in its own transaction,
+gives the same short lock and a real `NOT NULL` constraint.
 
-### Built-in random() takes over from our helpers
+### Built-in functions can shadow yours
 
-To generate test data, the book defines two helpers, `random(int, int)` and
-`random(timestamptz, timestamptz)`. Postgres now ships both: the first since
-17 and the second since 19. Built-in functions live in `pg_catalog`, which is
-searched first unless the `search_path` says otherwise, so calls resolve to
-the built-ins while our helpers stay installed. On 18.6, with the book's timestamp helper in `public`, the call is inlined from
-our SQL function:
+19 adds `random(timestamptz, timestamptz)`, along with versions for `date`
+and `timestamp`. A function with that name is a classic test-data helper,
+and the book defines one in `public`. Built-in functions live in
+`pg_catalog`, which is searched first unless the `search_path` says
+otherwise, so after the upgrade the same call runs a different function.
+On 18.6, the call is inlined from our SQL helper:
 
 ```sql
 explain (verbose, costs off)
@@ -298,57 +274,63 @@ Result
   Output: random('2017-01-01 00:00:00+00'::timestamp with time zone, '2017-12-31 00:00:00+00'::timestamp with time zone)
 ```
 
-Queries run as before, the numbers change, and the built-in gives the
-better ones. Our integer helper computed `a + ((b - a) * random())::int`. The
-cast rounds, so the two end values come out half as often as the ones in
-between. Here are 300,000 draws between 1 and 3:
+Nothing errors, and the helper's body stops running. The same happened in
+17 with `random(int, int)`. This query lists your functions that a built-in
+with the same name and argument types now takes over:
 
-| value | book helper | built-in |
-|---|---:|---:|
-| 1 | 74,971 | 100,094 |
-| 2 | 150,520 | 99,655 |
-| 3 | 74,509 | 100,251 |
+```sql
+select p.oid::regprocedure as shadowed
+  from pg_proc p
+ where p.pronamespace not in ('pg_catalog'::regnamespace,
+                              'information_schema'::regnamespace)
+   and exists (select 1
+                 from pg_proc c
+                where c.pronamespace = 'pg_catalog'::regnamespace
+                  and c.proname = p.proname
+                  and c.proargtypes = p.proargtypes)
+ order by 1;
+```
 
-The helpers stay for earlier versions, and the text adds the built-in
-`random(min, max)`, which 19 extends to `date`, `timestamp` and
-`timestamptz`.
+```results
+                             shadowed
+------------------------------------------------------------------
+ public.random(timestamp with time zone,timestamp with time zone)
+ public.random(integer,integer)
+```
+
+Run it on a 19 server where your schema is already loaded, such as a
+restored copy or a test upgrade.
 
 ### Full-text search and pg_trgm after an upgrade
 
-The book's trigram chapter, and our [PG 11–18 round-up in
-July](/blog/2026/07/sql-improvements-in-postgresql-1118-a-personal-selection/#pg_trgm-rebuild-indexes-after-upgrading-to-pg-18),
-explain the PG 18 step as a change in how `pg_trgm` lower-cases strings,
-with every trigram index to rebuild after the upgrade. The 18 release notes
-describe a narrower change, and 19 adds two more:
+Two changes in 19 affect indexes and stored values built on 18:
 
-- **In 18,** full-text search started reading its configuration files and
-  dictionaries with the cluster's default collation provider instead of
-  always using libc. Only clusters whose provider is ICU or builtin can see
-  different results, and for those the notes recommend reindexing full-text
-  and `pg_trgm` indexes after `pg_upgrade`.
-- **In 19,** the same move reaches character classification when parsing
-  text. The databases concerned use ICU or builtin, with a locale that
-  classifies characters differently from the database's `LC_CTYPE`, a
-  `LC_CTYPE` of `C` in particular. After `pg_upgrade`, the recommendation is
-  to reindex the full-text and `pg_trgm` indexes and also to recompute any
-  stored `tsvector`.
-- **Also in 19,** the Snowball stemmers were updated. Dutch moved to a
-  different algorithm (the previous one is kept as `dutch_porter`). English,
-  French, German, Spanish and others now produce different stems for some
-  words. A `tsvector` stored before the upgrade keeps the old stems, while
+- **Character classification follows the database's collation provider.**
+  The databases concerned use ICU or builtin, with a locale that classifies
+  characters differently from the database's `LC_CTYPE`, a `LC_CTYPE` of `C`
+  in particular. After `pg_upgrade`, the release notes recommend reindexing
+  the full-text and `pg_trgm` indexes and recomputing any stored
+  `tsvector`. The builtin `C.UTF-8` provider, often recommended for a
+  stable sort order, is one of the configurations this is about.
+- **The Snowball stemmers were updated.** Dutch moved to a different
+  algorithm (the previous one is kept as `dutch_porter`). English, French,
+  German, Spanish and others now produce different stems for some words. A
+  `tsvector` stored before the upgrade keeps the old stems, while
   `to_tsquery()` produces the new ones, so searches for those words can miss
-  rows. This follows from how stored `tsvector` values work, and the
-  release notes leave it implicit.
+  rows. The same goes for an index on a `to_tsvector()` expression. This
+  follows from how stored `tsvector` values work, and the release notes
+  leave it implicit.
 
-The book recommends the builtin `C.UTF-8` collation for stable sort order,
-which is one of the configurations these notes are about. The two chapters
-now point at each other, and the upgrade section covers the three changes
-above.
+This continues a change from 18, where full-text search started reading its
+configuration files and dictionaries with the cluster's collation provider.
+Our [July round-up](/blog/2026/07/sql-improvements-in-postgresql-1118-a-personal-selection/#pg_trgm-rebuild-indexes-after-upgrading-to-pg-18)
+described that 18 step as a `pg_trgm` lower-casing change; the 18 release
+notes limit it to ICU and builtin clusters.
 
-### Smaller updates
+### Smaller changes
 
-- **`json_array()` over an empty query now returns `[]`.** It used to
-  return `NULL`:
+- **`json_array()` over an empty query returns `[]`.** It used to return
+  `NULL`:
 
   ```sql
   select json_array(select 1 where false) as empty_json_array;
@@ -360,36 +342,27 @@ above.
    []
   ```
 
-- **JIT is off by default.** The query plans course has a module on JIT
-  compilation, and its example adds `set jit = on`, which works the same
-  on every version. On 19, the `JIT:` block also disappears from every
-  other plan we captured.
+- **JIT is off by default.** Plans print a `JIT:` block only after `set jit
+  = on`, and any example that shows JIT compilation needs that line.
 - **Subplans have new names.** `SubPlan 1` is now `SubPlan expr_1`,
   `SubPlan any_1` or `exists_1`, depending on what the subplan computes.
-  Course text that quotes `SubPlan 1` adds the 19 names next to it.
-- **Our captured plans come from Postgres 16.** That predates 18's
-  changes: fractional `rows=`, `Buffers:` printed by default with `ANALYZE`,
-  `Index Searches:` and B-tree skip scan. The indexing module keeps its
-  leftmost-prefix rule and adds skip scan: since 18, an index on `(a, b)`
-  can serve a filter on `b` alone when `a` has few distinct values.
-- **Version labels.** The review also caught a few dates to update in our
-  material:
-  - `uuidv7()` arrived in 18.
-  - `MERGE … WHEN NOT MATCHED BY SOURCE` arrived in 17.
-  - pg_stat_statements split `blk_read_time` into `shared_blk_read_time`
-    and `local_blk_read_time` in 17, and one of our queries gets a variant
-    for 17 and later.
+  Scripts and tools that read `EXPLAIN` text should expect the new names.
+- **`standard_conforming_strings` is always on.** Dumps from other systems
+  with backslash-escaped strings, MySQL in particular, need converting
+  before they load.
+- **`log_lock_waits` is on by default,** so lock waits longer than
+  `deadlock_timeout` reach the server log.
 
 ---
 
-## What 19 gives us to teach
+## What 19 adds
 
 ### Eager aggregation
 
-Both the aggregation course and the joins course teach "aggregate, then
-join": when you sum points per constructor, sum them per `constructorid`
-first and join the names afterwards. In 19 the planner can do that by
-itself, and `enable_eager_aggregate` is on by default:
+The classic advice for reports is "aggregate, then join": when you sum
+points per constructor, sum them per `constructorid` first and join the
+names afterwards. In 19 the planner can do that by itself, and
+`enable_eager_aggregate` is on by default:
 
 ```sql
 explain (costs off)
@@ -432,29 +405,26 @@ below the join, and a `Finalize` step merges the groups that share a name:
                      ->  Seq Scan on constructors c
 ```
 
-The query plans course explains Partial and Finalize nodes with parallel
-query. They now show up in a plan that has no parallel workers, which is
-worth a paragraph of its own. We still teach aggregating before the join
-explicitly. When a join multiplies rows and would count some of them twice,
-aggregating first changes the result, and the planner never changes the
-result of your query for you.
+Partial and Finalize nodes used to come with parallel query. They now show
+up in a plan with no parallel workers. Aggregating before the join by hand
+still matters: when a join multiplies rows and would count some of them
+twice, aggregating first changes the result, and the planner keeps the
+result of your query as written.
 
 ### Window functions that skip NULLs
 
 `lag()`, `lead()`, `first_value()`, `last_value()` and `nth_value()` accept
-`IGNORE NULLS`. The September article has a worked example on Räikkönen's
-2017 season. The window functions course gets it in three modules:
-row navigation, frame edge cases, and gaps and islands, where carrying the
-last known value forward used to take a subquery.
+`IGNORE NULLS`. Carrying the last known value forward, a step in many
+gaps-and-islands queries, now fits in a single window call. The September
+article has a worked example on Räikkönen's 2017 season.
 
 ### Get-or-create in one statement
 
 `INSERT … ON CONFLICT DO SELECT … RETURNING` returns the row that already
-exists, optionally locked `FOR UPDATE` or `FOR SHARE`. The book's
-concurrency chapter has carried a commented-out section on row locks and
-`ON CONFLICT` for a while. This is the feature that finally gets it
-written, alongside two other 19 changes: `log_lock_waits` is now on by
-default, and the new `pg_stat_lock` view reports per-lock-type statistics.
+exists, optionally locked `FOR UPDATE` or `FOR SHARE`. Until 19,
+get-or-create took either `DO NOTHING` and a second `SELECT`, or a no-op `DO
+UPDATE` that writes a new row version. The new `pg_stat_lock` view
+completes the picture with per-lock-type statistics.
 
 ### A whole model in one CREATE SCHEMA
 
@@ -476,19 +446,16 @@ create schema demo_fk
 ```
 
 18.6 stops at the first table with `ERROR: relation "circuit" does not
-exist`, and 19.0 creates both. The data modeling chapters write their models
-as a single script, and now they can list the tables in any order with
-respect to their foreign keys. Only foreign keys get this treatment: a view or an index
-still has to come after the table it uses, as the `CREATE SCHEMA`
-documentation says.
+exist`, and 19.0 creates both. A model written as a single script can list
+its tables in any order with respect to their foreign keys. Only foreign
+keys get this treatment: a view or an index still has to come after the
+table it uses, as the `CREATE SCHEMA` documentation says.
 
 ### COPY
 
-The book opens with a data loading example, and `COPY` gains three things in
-19.
-
-`on_error set_null` loads the row and puts a `NULL` in each field that
-doesn't parse. `on_error ignore` (since 17) skips the whole row:
+`COPY` gains three things in 19. `on_error set_null` loads the row and puts
+a `NULL` in each field that doesn't parse, where `on_error ignore` (since
+17) skips the whole row:
 
 ```sql
 create temp table t_import (id int, points numeric, label text);
@@ -533,9 +500,8 @@ copy (select driverid, code, surname
 ### Keeping a good plan
 
 The [plan advice article](/blog/2026/09/plan-advice-in-postgresql-19/)
-covers `pg_plan_advice` and `pg_stash_advice`. In the query optimization
-course they move from a preview to a module. Other 19 changes answer
-neighbouring questions in the same course:
+covers `pg_plan_advice` and `pg_stash_advice`. Other 19 changes answer
+neighbouring questions:
 
 - **pg_stat_statements counts generic and custom plans separately**, in
   `generic_plan_calls` and `custom_plan_calls`. When one prepared statement
@@ -554,16 +520,13 @@ neighbouring questions in the same course:
 
 ### And the rest, briefly
 
-- **`REPACK`** joins `VACUUM FULL` and `CLUSTER` in the book and in the
-  bloat module, as the 19 command for the same jobs. `REPACK
-  (CONCURRENTLY)` comes with its restrictions:
+- **`REPACK`** unifies `VACUUM FULL` and `CLUSTER`, which stay available
+  for compatibility. `REPACK (CONCURRENTLY)` comes with its restrictions:
   - it needs a primary key or a replica identity;
   - it isn't MVCC-safe;
   - it takes a short exclusive lock at the end.
 - **Constraints:** `ALTER CONSTRAINT … [NOT] ENFORCED` now works on `CHECK`
-  constraints. The constraints chapter is also where we catch up with 18:
-  the exchange-rates model gains a variant with a temporal primary key
-  using `WITHOUT OVERLAPS` and a foreign key with `PERIOD`.
+  constraints.
 - **SQL/JSON:** the jsonpath string methods (`lower()`, `split_part()`, and
   so on) are immutable, so they can go in an expression index. `IS JSON`
   now works on domains.
@@ -574,25 +537,20 @@ neighbouring questions in the same course:
   - With `wal_level = replica`, logical replication can start without a
     server restart.
   - Subscriptions can synchronize sequence values from the publisher.
-
-  These three extend the book's 2017-era section on scaling out.
 - **psql:** `\pset display_true` and `\pset display_false` change how
   booleans print, and `%S` puts the `search_path` in the prompt.
-- **Migration course:** `standard_conforming_strings` is now always on, so
-  MySQL dumps with backslash-escaped strings must be converted before they
-  load.
 
 ---
 
 ## What we find most interesting
 
-**The schema as planner input.** The book argues that constraints belong in
-the database: they document the model, and they keep bad data out wherever
-the writes come from. Postgres 19 adds a third argument. Most of the
-planner work in this release reads nullability, and a column declared `NOT
-NULL` now changes plans, while a `CHECK` that says the same thing doesn't.
-When a student asks whether a constraint is worth the trouble, we now have a
-plan to show them.
+**The schema as planner input.** We have long argued that constraints
+belong in the database: they document the model, and they keep bad data out
+wherever the writes come from. Postgres 19 adds a third argument. Most of
+the planner work in this release reads nullability, and a column declared
+`NOT NULL` now changes plans, while a `CHECK` that says the same thing
+leaves them as they were. When someone asks whether a constraint is worth
+the trouble, there is now a plan to show them.
 
 **Plan stability as a set of tools.** Plan advice gets the attention, but
 19 also counts generic and custom plans, can carry extended statistics
@@ -611,34 +569,23 @@ credit Euler Taveira and me for this one.
 
 ---
 
-## The update plan
+## Before you upgrade
 
-The list below is the work, in the order we're doing it. Every change adds
-to the material: our readers run earlier versions too, and the book and
-courses keep covering them.
+Everything above that can change what an existing application sees, as a
+checklist:
 
-1. **Add Postgres 19 to the Lab and make it the default,** with earlier
-   versions still one setting away, and say so in one place in the book
-   instead of three.
-2. **Add what 19 changes,** next to what earlier versions do. That means the
-   `FOR PORTION OF` section, the
-   `random()` helpers, the full-text search and `pg_trgm` upgrade section,
-   the `NOT IN` reasoning, the JIT module, the pg_stat_statements query,
-   and the version labels listed above.
-3. **Capture every output on 19.0 as well.** That's every `EXPLAIN` in the
-   book, in the courses and in the exercise solutions, so that the 18 and
-   19 output changes show up as they really look, next to what earlier
-   versions print.
-4. **Write the new material:**
-   - `IGNORE NULLS` in the window functions course;
-   - the locking section with `ON CONFLICT DO SELECT`;
-   - eager aggregation in the aggregation, joins and query plans courses;
-   - `NOT NULL` and the planner in data modeling;
-   - `COPY` in the opening chapter;
-   - `REPACK`;
-   - plan stability in the optimization course.
-5. **Extend the quizzes.** Two book quizzes add the `pg_trgm` and
-   `random()` changes, and one course quiz adds skip scan.
-
-Each of those changes ships to readers of the book and students of the
-course as it lands.
+1. **Constraints:** list the columns whose `NOT NULL` lives in a `CHECK`,
+   and turn the ones the planner should know about into `NOT NULL`
+   constraints.
+2. **Functions:** run the shadowing query on a restored copy. Drop each
+   function it lists to use the built-in, or rename it to keep calling
+   yours.
+3. **Text search:** recompute stored `tsvector` values and rebuild
+   full-text indexes to pick up the new stems. On the ICU and builtin
+   databases described above, rebuild the `pg_trgm` indexes too.
+4. **Plans:** compare the plans of your important queries, for anti joins
+   and eager aggregation, and set `jit = on` where you relied on JIT.
+5. **Output:** check code that reads `json_array()` over a query that can
+   return no rows, and tools that parse `EXPLAIN` subplan names.
+6. **Data loading:** convert backslash-escaped strings before loading them.
+7. **Replicas:** give `WAIT FOR LSN` a `TIMEOUT` until 19.1.
