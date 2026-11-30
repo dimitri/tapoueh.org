@@ -10,14 +10,48 @@ Postgres 19.0 was released on November 19. We covered the beta in
 September, in [Getting Ready for PostgreSQL
 19](/blog/2026/09/getting-ready-for-postgresql-19/) and [Plan Advice in
 PostgreSQL 19](/blog/2026/09/plan-advice-in-postgresql-19/). With the
-release out, we're getting ready to bring The Art of PostgreSQL up to date:
-the book's chapters, the six units of the Core Course, the migration course,
-and their quizzes and exercises. This article is our prep work for that
-update. We read the final release notes against everything we teach, and
-here is what we found: what 19 changes in our material, what it gives us to
-teach, what we find most interesting in it, and the plan we follow from
-here. The material keeps covering earlier versions, so every change adds 19
-next to what our readers already run.
+release out, we're getting ready to bring The Art of PostgreSQL up to date,
+and this article is our prep work. We read the final release notes against
+the book, the six units of the Core Course, the migration course, and their
+quizzes and exercises. The review lists 22 sections of the book and 27
+sections of the courses to update. By kind of change:
+
+- **6 SQL behaviors that differ on 19:**
+  - `NOT IN` and `LEFT JOIN … WHERE … IS NULL` run as anti joins;
+  - a `GROUP BY` over a join aggregates below the join;
+  - `json_array(select …)` over no rows returns `[]`;
+  - `random(int, int)` and `random(timestamptz, timestamptz)` resolve to
+    built-ins;
+  - JIT is off by default;
+  - full-text search and `pg_trgm` indexes need a rebuild after
+    `pg_upgrade` on some ICU and builtin databases.
+- **12 SQL features to teach:**
+  - `lag()`, `lead()`, `first_value()`, `last_value()` and `nth_value()`
+    with `ignore nulls`;
+  - `insert … on conflict do select … returning`;
+  - `create schema` with forward foreign key references;
+  - `copy … (on_error set_null)`;
+  - `copy … (header 2)`;
+  - `copy … to … (format json)`;
+  - `repack (concurrently)`;
+  - `[not] enforced` on `check` constraints;
+  - `range_minus_multi()`;
+  - `wait for lsn`;
+  - `create statistics` on virtual generated columns;
+  - `explain (analyze, io)`.
+- **About 80 captured outputs to run on 19:** 8 in the book, 56 in the
+  query optimization course and 17 exercise solutions. They show new
+  subplan names, no `JIT:` block, and 18's fractional `rows=`, default
+  `Buffers:` and `Index Searches:` lines.
+- **3 version labels from earlier releases:** `uuidv7()` arrived in 18,
+  `merge … when not matched by source` in 17, and pg_stat_statements split
+  `blk_read_time` in 17.
+- **1 course section on a withdrawn feature:** the preview of `update …
+  for portion of`.
+- **7 quiz questions:** 4 to extend and 3 to add.
+
+Our readers run earlier versions too, so each change adds 19 next to what
+the material already covers.
 
 The release-day posts mostly lead with `REPACK`, plan advice and `ON
 CONFLICT DO SELECT`. Our review lands somewhere else. The change with the
