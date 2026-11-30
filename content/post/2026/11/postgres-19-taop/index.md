@@ -12,9 +12,9 @@ September, in [Getting Ready for PostgreSQL
 PostgreSQL 19](/blog/2026/09/plan-advice-in-postgresql-19/). With the
 release out, we read the final release notes against everything we teach:
 the book's chapters, the six units of the Core Course, the migration course,
-and their quizzes and exercises. This
-article is the result. It covers what 19 makes wrong in our material, what it
-gives us to teach, and what we find most interesting in it.
+and their quizzes and exercises. This article is the result. It covers what
+19 changes in our material, what it gives us to teach, and what we find most
+interesting in it.
 
 The release-day posts mostly lead with `REPACK`, plan advice and `ON
 CONFLICT DO SELECT`. Our review lands somewhere else. The change with the
@@ -35,18 +35,18 @@ seeded image for 19 is on its way.
 
 ## TL;DR
 
-- **`NOT IN` and `LEFT JOIN … IS NULL` now become anti joins** when `NOT
-  NULL` constraints prove there are no NULLs. A `CHECK (x IS NOT NULL)`
-  doesn't count. The `NOT IN` trap is unchanged, but the reason we gave
-  for avoiding it is now only half true.
+- **`NOT IN` and `LEFT JOIN … IS NULL` now become anti joins** when
+  declared `NOT NULL` constraints prove there are no NULLs. We keep
+  recommending `NOT EXISTS` for its `NULL` semantics, and add a second
+  lesson: declare `NOT NULL` wherever it's true.
 - **Eager aggregation is on by default**, so a `GROUP BY` over a join can
   now aggregate below the join.
 - **Built-in functions now shadow helpers we defined.** `random(int, int)`
   has been built in since 17 and `random(timestamptz, timestamptz)` since
   19, and both win over the book's own versions without a word.
 - **Full-text search and `pg_trgm` need a reindex after the upgrade** on
-  some ICU and builtin-collation databases, and stemmers changed. Our own
-  earlier explanation of the PG 18 step was wrong.
+  some ICU and builtin-collation databases, and stemmers changed. We also
+  update our explanation of the PG 18 step.
 - **Our EXPLAIN captures all need a re-run.** JIT is off by default,
   subplans have new names, and 18's output changes are in there too.
 - **To teach:** `IGNORE NULLS`, `ON CONFLICT DO SELECT`, `CREATE SCHEMA`
@@ -73,7 +73,7 @@ constraints and more object types inside `CREATE SCHEMA`.
 | `UPDATE/DELETE … FOR PORTION OF` | September 15 |
 | Online enabling and disabling of data checksums | September 16 |
 
-We wrote up four of them in September, with what went wrong in each one. One
+We wrote up four of them in September, with the reasons for each one. One
 of them had also made it into a course: the Reliable Aggregation course had a
 "PostgreSQL 19 preview" on `FOR PORTION OF`, written against a beta. That
 section now goes. A temporal update is again a delete and re-insert, and 19's
@@ -93,15 +93,15 @@ select range_minus_multi(
  [2020-01-01,2021-01-01)
 ```
 
-The lesson for us is about writing ahead of a release. A feature committed to
-the development branch is not a feature of the release until the release
-ships, and this cycle proved it seven times.
+The lesson for us is about writing ahead of a release: a feature committed
+to the development branch becomes part of the release on release day. This
+cycle showed it seven times.
 
 ---
 
-## What 19 makes wrong in what we teach
+## What 19 changes in what we teach
 
-### NOT IN is no longer the slow one
+### NOT IN becomes an anti join
 
 The book and the Advanced Joins course both warn against `NOT IN` with a
 subquery. The reason is correct and stays correct: if the subquery returns a
@@ -213,9 +213,9 @@ explain (costs off)
          ->  Seq Scan on drivers d
 ```
 
-So we keep the rule and rewrite the reason. Prefer `NOT EXISTS` because its
-meaning doesn't depend on `NULL`s, and declare `NOT NULL` wherever it's
-true, because the planner now uses it. Those two conversions are part of a
+So we keep the rule and rewrite the reason. Prefer `NOT EXISTS` because it
+means the same thing with or without `NULL`s, and declare `NOT NULL`
+wherever it's true, because the planner now uses it. Those two conversions are part of a
 series of changes in 19 that all read nullability:
 
 - `IS DISTINCT FROM` becomes plain `=` on non-nullable inputs.
@@ -227,20 +227,18 @@ series of changes in 19 that all read nullability:
 That changes one of our recipes. To make a column of a large table `NOT
 NULL` without a long lock, the Data Modeling course adds `CHECK (col IS NOT
 NULL) NOT VALID` and then runs `VALIDATE CONSTRAINT`. The table ends up with a
-validated `CHECK`, and the column stays nullable in the catalog, so 19 can't
-use it for these rewrites. Since 18 the direct form exists: `ALTER TABLE …
+validated `CHECK`, while the catalog still records the column as nullable,
+and the catalog is what these rewrites read. Since 18 the direct form exists: `ALTER TABLE …
 ADD CONSTRAINT … NOT NULL col NOT VALID`, followed by a `VALIDATE` in its own
 transaction. That's the recipe we now teach.
 
-### Our own random() functions are no longer called
+### Built-in random() takes over from our helpers
 
 To generate test data, the book defines two helpers, `random(int, int)` and
-`random(timestamptz, timestamptz)`, and says they "don't exist in the
-distribution of PostgreSQL". That stopped being true for the first one in 17
-and for the second in 19. Built-in functions live in `pg_catalog`, which is
-searched first unless the `search_path` says otherwise, so the helpers are
-still installed but no longer called. On
-18.6, with the book's timestamp helper in `public`, the call is inlined from
+`random(timestamptz, timestamptz)`. Postgres now ships both: the first since
+17 and the second since 19. Built-in functions live in `pg_catalog`, which is
+searched first unless the `search_path` says otherwise, so calls resolve to
+the built-ins while our helpers stay installed. On 18.6, with the book's timestamp helper in `public`, the call is inlined from
 our SQL function:
 
 ```sql
@@ -260,8 +258,8 @@ Result
   Output: random('2017-01-01 00:00:00+00'::timestamp with time zone, '2017-12-31 00:00:00+00'::timestamp with time zone)
 ```
 
-Nothing errors. Only the numbers change, and the built-in is the better
-one. Our integer helper computed `a + ((b - a) * random())::int`. The
+Queries run as before, the numbers change, and the built-in gives the
+better ones. Our integer helper computed `a + ((b - a) * random())::int`. The
 cast rounds, so the two end values come out half as often as the ones in
 between. Here are 300,000 draws between 1 and 3:
 
@@ -278,9 +276,9 @@ extends to `date`, `timestamp` and `timestamptz`.
 
 The book's trigram chapter, and our [PG 11–18 round-up in
 July](/blog/2026/07/sql-improvements-in-postgresql-1118-a-personal-selection/#pg_trgm-rebuild-indexes-after-upgrading-to-pg-18),
-say that PG 18 made `pg_trgm` lower-case strings consistently, and that every
-trigram index must be rebuilt after the upgrade. That's not what the 18
-release notes say. Here's what changed in each version:
+explain the PG 18 step as a change in how `pg_trgm` lower-cases strings,
+with every trigram index to rebuild after the upgrade. The 18 release notes
+describe a narrower change, and 19 adds two more:
 
 - **In 18,** full-text search started reading its configuration files and
   dictionaries with the cluster's default collation provider instead of
@@ -298,15 +296,15 @@ release notes say. Here's what changed in each version:
   French, German, Spanish and others now produce different stems for some
   words. A `tsvector` stored before the upgrade keeps the old stems, while
   `to_tsquery()` produces the new ones, so searches for those words can miss
-  rows. The release notes don't spell this out; it follows from how stored
-  `tsvector` values work.
+  rows. This follows from how stored `tsvector` values work, and the
+  release notes leave it implicit.
 
 The book recommends the builtin `C.UTF-8` collation for stable sort order,
 which is one of the configurations these notes are about. The two chapters
 now point at each other, and the upgrade section covers the three changes
 above.
 
-### Smaller corrections
+### Smaller updates
 
 - **`json_array()` over an empty query now returns `[]`.** It used to
   return `NULL`:
@@ -325,19 +323,20 @@ above.
   compilation, and its example now needs `set jit = on`. The `JIT:` block
   also disappears from every other plan we captured.
 - **Subplans have new names.** `SubPlan 1` is now `SubPlan expr_1`,
-  `SubPlan any_1` or `exists_1`, depending on what the subplan computes. The
-  release notes don't mention it, and course text that quotes `SubPlan 1`
-  needs a fix.
+  `SubPlan any_1` or `exists_1`, depending on what the subplan computes.
+  Course text that quotes `SubPlan 1` moves to the new names.
 - **Our captured plans come from Postgres 16.** That predates 18's
   changes: fractional `rows=`, `Buffers:` printed by default with `ANALYZE`,
-  `Index Searches:` and B-tree skip scan. Skip scan also weakens the
-  leftmost-prefix rule in the indexing module, where an index on `(a, b)`
-  could not serve a filter on `b` alone.
-- **Errors that have nothing to do with 19.** The review also found these:
-  - `uuidv7()` is from 18, not 17.
-  - `MERGE … WHEN NOT MATCHED BY SOURCE` is from 17, not 15.
-  - A pg_stat_statements query used `blk_read_time`, which was renamed in
-    17. The query fails on every supported version since.
+  `Index Searches:` and B-tree skip scan. Skip scan also changes the
+  leftmost-prefix rule in the indexing module: an index on `(a, b)` can now
+  serve a filter on `b` alone when `a` has few distinct values.
+- **Version labels.** The review also caught a few dates to update in our
+  material:
+  - `uuidv7()` arrived in 18.
+  - `MERGE … WHEN NOT MATCHED BY SOURCE` arrived in 17.
+  - pg_stat_statements split `blk_read_time` into `shared_blk_read_time`
+    and `local_blk_read_time` in 17, and one of our queries moves to the
+    new columns.
 
 ---
 
@@ -436,8 +435,8 @@ create schema demo_fk
 
 18.6 stops at the first table with `ERROR: relation "circuit" does not
 exist`, and 19.0 creates both. The data modeling chapters write their models
-as a single script, and they no longer need to order the tables by their
-foreign keys. Only foreign keys get this treatment: a view or an index
+as a single script, and now they can list the tables in any order with
+respect to their foreign keys. Only foreign keys get this treatment: a view or an index
 still has to come after the table it uses, as the `CREATE SCHEMA`
 documentation says.
 
@@ -575,10 +574,10 @@ The list below is the work, in the order we're doing it:
 
 1. **Move the Lab to Postgres 19 by default,** and say so in one place in
    the book instead of three.
-2. **Fix what's wrong.** That means the `FOR PORTION OF` section, the
+2. **Update what 19 changes.** That means the `FOR PORTION OF` section, the
    `random()` helpers, the full-text search and `pg_trgm` upgrade section,
    the `NOT IN` reasoning, the JIT module, the pg_stat_statements query,
-   and the version mistakes listed above.
+   and the version labels listed above.
 3. **Re-run every captured output on 19.0.** That's every `EXPLAIN` in the
    book, in the courses and in the exercise solutions, so that the 18 and
    19 output changes show up as they really look.
@@ -590,8 +589,8 @@ The list below is the work, in the order we're doing it:
    - `COPY` in the opening chapter;
    - `REPACK`;
    - plan stability in the optimization course.
-5. **Update the quizzes.** Two book quizzes and one course quiz rest on a
-   claim that is no longer true.
+5. **Update the quizzes.** Two book quizzes follow the `pg_trgm` and
+   `random()` changes, and one course quiz follows skip scan.
 
 Each of those changes ships to readers of the book and students of the
 course as it lands.
