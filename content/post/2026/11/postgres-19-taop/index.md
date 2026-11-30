@@ -350,17 +350,49 @@ notes limit it to ICU and builtin clusters.
 ### Smaller changes
 
 - **`json_array()` over an empty query returns `[]`.** It used to return
-  `NULL`:
+  `NULL`. No driver in the Lab's data is from Mars:
 
   ```sql
-  select json_array(select 1 where false) as empty_json_array;
+  select json_array(select code
+                      from f1db.drivers
+                     where nationality = 'Martian'
+                  order by code) as codes;
   ```
 
+  On 18.6:
+
   ```results
-   empty_json_array
-  ------------------
+   codes
+  -------
+
+  ```
+
+  On 19.0:
+
+  ```results
+   codes
+  -------
    []
   ```
+
+  To get the 19 behaviour on 18 already, and keep it through the upgrade,
+  keep the array when there is one and fall back to `[]` otherwise:
+
+  ```sql
+    select codes
+      from (select json_array(select code
+                                from f1db.drivers
+                               where nationality = 'Martian'
+                            order by code) as codes)
+     where codes is not null
+  union all
+    select json '[]'
+     limit 1;
+  ```
+
+  This returns `[]` on both 18.6 and 19.0, and the same array as
+  `json_array()` when the query finds rows. Once every server runs 19, the
+  plain `json_array()` call does the same.
 
 - **JIT is off by default.** The planner used to switch it on from cost
   estimates, and on queries that run fast anyway, compiling could take
