@@ -6,8 +6,8 @@ categories = ["PostgreSQL", "SQL"]
 icon      = "🐘"
 +++
 
-Postgres 19.0 was released on November 19. We covered the beta in
-September, in [Getting Ready for PostgreSQL
+Postgres 19.0 was released on November 19. Two articles covered the beta
+here in September, [Getting Ready for PostgreSQL
 19](/blog/2026/09/getting-ready-for-postgresql-19/) and [Plan Advice in
 PostgreSQL 19](/blog/2026/09/plan-advice-in-postgresql-19/). Before updating
 The Art of PostgreSQL for 19, we ran the queries it teaches on 19.0 and on
@@ -48,8 +48,9 @@ constraints and more object types inside `CREATE SCHEMA`.
 | `UPDATE/DELETE … FOR PORTION OF` | September 15 |
 | Online enabling and disabling of data checksums | September 16 |
 
-We wrote up four of them in September, with the reasons for each one. We
-had also previewed `FOR PORTION OF` in a course, written against a beta.
+The September article covered four of them, with the reasons for each
+one. A course of The Art of PostgreSQL had also previewed `FOR PORTION OF`,
+written against a beta.
 In 19.0 a temporal update is still a delete and re-insert of the pieces
 left over, and the new `range_minus_multi()` computes those pieces:
 
@@ -67,7 +68,7 @@ select range_minus_multi(
  [2020-01-01,2021-01-01)
 ```
 
-The lesson for us is about writing ahead of a release: a feature committed
+The lesson is about writing ahead of a release: a feature committed
 to the development branch becomes part of the release on release day. This
 cycle showed it seven times.
 
@@ -77,7 +78,8 @@ cycle showed it seven times.
 
 ### NOT IN becomes an anti join
 
-The usual advice, ours included, warns against `NOT IN` with a subquery.
+The usual advice, The Art of PostgreSQL included, warns against `NOT IN`
+with a subquery.
 The first reason holds in 19: if the subquery returns a single `NULL`, `x
 NOT IN (…)` is never true, and the query quietly returns nothing. The second
 reason was about plans: prefer `NOT EXISTS`, because that's the form the
@@ -274,7 +276,7 @@ and `timestamp`. A function with that name is a classic test-data helper,
 and the book defines one in `public`. Built-in functions live in
 `pg_catalog`, which is searched first unless the `search_path` says
 otherwise, so after the upgrade the same call runs a different function.
-On 18.6, the call is inlined from our SQL helper:
+On 18.6, the call is inlined from the book's SQL helper:
 
 ```sql
 explain (verbose, costs off)
@@ -343,7 +345,7 @@ version:
 
 This continues a change from 18, where full-text search started reading its
 configuration files and dictionaries with the cluster's collation provider.
-Our [July round-up](/blog/2026/07/sql-improvements-in-postgresql-1118-a-personal-selection/#pg_trgm-rebuild-indexes-after-upgrading-to-pg-18)
+The [July round-up](/blog/2026/07/sql-improvements-in-postgresql-1118-a-personal-selection/#pg_trgm-rebuild-indexes-after-upgrading-to-pg-18)
 described that 18 step as a `pg_trgm` lower-casing change; the 18 release
 notes limit it to ICU and builtin clusters.
 
@@ -376,18 +378,14 @@ notes limit it to ICU and builtin clusters.
   ```
 
   To get the 19 behaviour on 18 already, and keep it through the upgrade,
-  keep the array when there is one and fall back to `[]` otherwise:
+  wrap the call in `coalesce()`:
 
   ```sql
-    select codes
-      from (select json_array(select code
-                                from f1db.drivers
-                               where nationality = 'Martian'
-                            order by code) as codes)
-     where codes is not null
-  union all
-    select json '[]'
-     limit 1;
+  select coalesce(json_array(select code
+                               from f1db.drivers
+                              where nationality = 'Martian'
+                           order by code),
+                  json '[]') as codes;
   ```
 
   This returns `[]` on both 18.6 and 19.0, and the same array as
@@ -422,8 +420,9 @@ notes limit it to ICU and builtin clusters.
   an `EXISTS` and an `InitPlan`, 18 prints `SubPlan 1`, `SubPlan 2`,
   `SubPlan 4` and `InitPlan 5`, and 19 prints `SubPlan expr_1`, `SubPlan
   any_1`, `SubPlan exists_to_any_1` and `InitPlan expr_2`. Scripts and
-  tools that read `EXPLAIN` text should expect the new names. Our own
-  [sqlfmt](https://github.com/dimitri/sqlfmt) handles them: its parser
+  tools that read `EXPLAIN` text should expect the new names.
+  [sqlfmt](https://github.com/dimitri/sqlfmt), which I maintain, handles
+  them: its parser
   takes any name after `SubPlan`, `InitPlan` or `CTE`, and `sqlfmt explain
   diff` between the 18 and 19 plans of that query reports the structure
   unchanged.
@@ -669,7 +668,7 @@ any single feature has before.
 
 **A release that shipped late on purpose.** Seven features came out after
 the first beta, and the release landed in November rather than the usual
-September or October. The reverts we followed came from design problems
+September or October. The reverts covered in September came from design problems
 found during the beta, and the project held those features back rather than
 ship them with a documented limitation. `MERGE PARTITIONS` has now been
 pulled late in two cycles, 17 and 19. Engineers decide what goes into a
