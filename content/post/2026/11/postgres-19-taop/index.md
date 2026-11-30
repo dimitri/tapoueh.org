@@ -637,8 +637,12 @@ any single feature has before.
 
 **A release that shipped late on purpose.** Seven features came out after
 the first beta, and the release landed in November rather than the usual
-September or October. We said in
-September what we think of that, and we still think it.
+September or October. The reverts we followed came from design problems
+found during the beta, and the project held those features back rather than
+ship them with a documented limitation. `MERGE PARTITIONS` has now been
+pulled late in two cycles, 17 and 19. Engineers decide what goes into a
+Postgres release, so pulling a feature a month before it ships stays an
+option, one that is much harder to take with a date promised to a market.
 
 **A personal note.** 19 also adds event triggers written in PL/Python. I
 wrote event triggers in the first place, back in 9.3, and the release notes
