@@ -1,6 +1,6 @@
 +++
 title     = "What Postgres 19 changes in The Art of PostgreSQL"
-date      = "2026-11-25T18:00:00+0100"
+date      = "2026-11-30T12:00:00+0100"
 tags      = ["PostgreSQL", "SQL", "Performance"]
 categories = ["PostgreSQL", "SQL"]
 icon      = "🐘"
@@ -11,7 +11,8 @@ September, in [Getting Ready for PostgreSQL
 19](/blog/2026/09/getting-ready-for-postgresql-19/) and [Plan Advice in
 PostgreSQL 19](/blog/2026/09/plan-advice-in-postgresql-19/). With the
 release out, we read the final release notes against everything we teach:
-the book's chapters, the six courses, their quizzes and exercises. This
+the book's chapters, the six units of the Core Course, the migration course,
+and their quizzes and exercises. This
 article is the result. It covers what 19 makes wrong in our material, what it
 gives us to teach, and what we find most interesting in it.
 
@@ -44,7 +45,7 @@ seeded image for 19 is on its way.
   has been built in since 17 and `random(timestamptz, timestamptz)` since
   19, and both win over the book's own versions without a word.
 - **Full-text search and `pg_trgm` need a reindex after the upgrade** on
-  ICU and builtin-collation databases, and stemmers changed. Our own
+  some ICU and builtin-collation databases, and stemmers changed. Our own
   earlier explanation of the PG 18 step was wrong.
 - **Our EXPLAIN captures all need a re-run.** JIT is off by default,
   subplans have new names, and 18's output changes are in there too.
@@ -58,7 +59,9 @@ seeded image for 19 is on its way.
 
 ## What made it into 19.0
 
-Seven features were withdrawn between the first beta and the release.
+Seven headline features were withdrawn between the first beta and the
+release, along with smaller changes such as fast defaults for domains with
+constraints and more object types inside `CREATE SCHEMA`.
 
 | Feature | Withdrawn |
 |---|---|
@@ -66,7 +69,7 @@ Seven features were withdrawn between the first beta and the release.
 | `GROUP BY ALL` | July 17 |
 | `ALTER TABLE … MERGE/SPLIT PARTITION(S)` | August 27 |
 | SQL/PGQ property graphs | September 7 |
-| `pg_get_role_ddl()` and its siblings | mid-September |
+| `pg_get_role_ddl()` and its siblings | September 13 |
 | `UPDATE/DELETE … FOR PORTION OF` | September 15 |
 | Online enabling and disabling of data checksums | September 16 |
 
@@ -169,8 +172,9 @@ identical tables: on the one whose column has `check (id is not null)`, the
 `NOT IN` stays a hashed SubPlan. On the one whose column is declared `not
 null`, it becomes a `Hash Anti Join`.
 
-The same reasoning now applies to an outer join used as an anti join, when
-the `IS NULL` test is on a column the schema declares `NOT NULL`:
+The same reasoning now applies to an outer join used as an anti join. When
+the `IS NULL` test is on the join key, 18 already plans an anti join. In 19,
+the test can be on any column the schema declares `NOT NULL`:
 
 ```sql
 explain (costs off)
@@ -220,12 +224,13 @@ series of changes in 19 that all read nullability:
 - `IS TRUE` and `IS FALSE` on a non-nullable input become plain boolean
   tests.
 
-That changes one of our recipes. The Data Modeling course adds a `NOT NULL`
-to a large table in two steps: `ADD CONSTRAINT … CHECK (col IS NOT NULL) NOT
-VALID`, then `VALIDATE CONSTRAINT`. That never produces a `NOT NULL`
-constraint, so 19 can't use it for these rewrites. Since 18 the direct form
-exists, `ALTER TABLE … ADD CONSTRAINT … NOT NULL col NOT VALID`, followed by
-a separate `VALIDATE`. That's the recipe we now teach.
+That changes one of our recipes. To make a column of a large table `NOT
+NULL` without a long lock, the Data Modeling course adds `CHECK (col IS NOT
+NULL) NOT VALID` and then runs `VALIDATE CONSTRAINT`. The table ends up with a
+validated `CHECK`, and the column stays nullable in the catalog, so 19 can't
+use it for these rewrites. Since 18 the direct form exists: `ALTER TABLE …
+ADD CONSTRAINT … NOT NULL col NOT VALID`, followed by a `VALIDATE` in its own
+transaction. That's the recipe we now teach.
 
 ### Our own random() functions are no longer called
 
@@ -233,7 +238,8 @@ To generate test data, the book defines two helpers, `random(int, int)` and
 `random(timestamptz, timestamptz)`, and says they "don't exist in the
 distribution of PostgreSQL". That stopped being true for the first one in 17
 and for the second in 19. Built-in functions live in `pg_catalog`, which is
-searched first, so the helpers are still installed but no longer called. On
+searched first unless the `search_path` says otherwise, so the helpers are
+still installed but no longer called. On
 18.6, with the book's timestamp helper in `public`, the call is inlined from
 our SQL function:
 
@@ -282,13 +288,18 @@ release notes say. Here's what changed in each version:
   different results, and for those the notes recommend reindexing full-text
   and `pg_trgm` indexes after `pg_upgrade`.
 - **In 19,** the same move reaches character classification when parsing
-  text. On those databases, the recommendation is to reindex the full-text
-  and `pg_trgm` indexes and also to recompute any stored `tsvector`.
+  text. The databases concerned use ICU or builtin, with a locale that
+  classifies characters differently from the database's `LC_CTYPE`, a
+  `LC_CTYPE` of `C` in particular. After `pg_upgrade`, the recommendation is
+  to reindex the full-text and `pg_trgm` indexes and also to recompute any
+  stored `tsvector`.
 - **Also in 19,** the Snowball stemmers were updated. Dutch moved to a
   different algorithm (the previous one is kept as `dutch_porter`). English,
   French, German, Spanish and others now produce different stems for some
   words. A `tsvector` stored before the upgrade keeps the old stems, while
-  `to_tsquery()` produces the new ones.
+  `to_tsquery()` produces the new ones, so searches for those words can miss
+  rows. The release notes don't spell this out; it follows from how stored
+  `tsvector` values work.
 
 The book recommends the builtin `C.UTF-8` collation for stable sort order,
 which is one of the configurations these notes are about. The two chapters
@@ -380,11 +391,12 @@ below the join, and a `Finalize` step merges the groups that share a name:
                      ->  Seq Scan on constructors c
 ```
 
-Partial and Finalize nodes used to appear only with parallel query, and the
-query plans course explains them in that context. They now show up on a
-single process too, which is worth a paragraph of its own. We still teach
-aggregating before the join explicitly. It also gives the right answer when
-the join duplicates rows, which no planner can do for you.
+The query plans course explains Partial and Finalize nodes with parallel
+query. They now show up in a plan that has no parallel workers, which is
+worth a paragraph of its own. We still teach aggregating before the join
+explicitly. When a join multiplies rows and would count some of them twice,
+aggregating first changes the result, and the planner never changes the
+result of your query for you.
 
 ### Window functions that skip NULLs
 
@@ -425,7 +437,9 @@ create schema demo_fk
 18.6 stops at the first table with `ERROR: relation "circuit" does not
 exist`, and 19.0 creates both. The data modeling chapters write their models
 as a single script, and they no longer need to order the tables by their
-dependencies.
+foreign keys. Only foreign keys get this treatment: a view or an index
+still has to come after the table it uses, as the `CREATE SCHEMA`
+documentation says.
 
 ### COPY
 
@@ -489,14 +503,13 @@ neighbouring questions in the same course:
 - **Extended statistics can travel with a dump.** `pg_dump --statistics`
   now includes them. `pg_restore_extended_stats()` and
   `pg_clear_extended_stats()` manage them directly.
-- **Extended statistics work on virtual generated columns.** The planner
-  can now estimate a computed expression correctly without the value being
-  stored. The statistics module of the optimization course has used stored
-  columns and expression indexes for that until now.
-- **`EXPLAIN (ANALYZE, IO)`** reports asynchronous I/O and prefetching per
-  node. A Memoize node now prints the planner's estimates, cache capacity
-  and expected hit ratio included, so you can compare them with the actual
-  hits.
+- **`CREATE STATISTICS` accepts virtual generated columns.** A computed
+  column that is never stored can now carry extended statistics, like any
+  other column.
+- **`EXPLAIN (ANALYZE, IO)`** reports asynchronous I/O and prefetching on
+  sequential, bitmap heap and TID range scans. A Memoize node now prints the
+  planner's estimates, cache capacity and expected hit ratio included, so you
+  can compare them with the actual hits.
 
 ### And the rest, briefly
 
@@ -506,16 +519,19 @@ neighbouring questions in the same course:
   - it isn't MVCC-safe;
   - it takes a short exclusive lock at the end.
 - **Constraints:** `ALTER CONSTRAINT … [NOT] ENFORCED` now works on `CHECK`
-  constraints. While rewriting the exchange-rates model around it, we also
-  catch up with 18: a temporal primary key with `WITHOUT OVERLAPS` and a
-  foreign key with `PERIOD`.
+  constraints. The constraints chapter is also where we catch up with 18:
+  the exchange-rates model moves to a temporal primary key with `WITHOUT
+  OVERLAPS` and a foreign key with `PERIOD`.
 - **SQL/JSON:** the jsonpath string methods (`lower()`, `split_part()`, and
   so on) are immutable, so they can go in an expression index. `IS JSON`
   now works on domains.
 - **Replication:**
-  - `WAIT FOR LSN` gives read-your-writes on a standby.
-  - Logical replication can start without a server restart.
-  - Sequences replicate.
+  - `WAIT FOR LSN` gives read-your-writes on a standby. In 19.0 it can
+    hang when the target LSN falls on a WAL page boundary. The fix is in
+    the 19 branch for 19.1, and until then a `TIMEOUT` is a good idea.
+  - With `wal_level = replica`, logical replication can start without a
+    server restart.
+  - Subscriptions can synchronize sequence values from the publisher.
 
   These three rewrite the book's 2017-era section on scaling out.
 - **psql:** `\pset display_true` and `\pset display_false` change how
@@ -537,8 +553,8 @@ When a student asks whether a constraint is worth the trouble, we now have a
 plan to show them.
 
 **Plan stability as a set of tools.** Plan advice gets the attention, but
-19 also counts generic and custom plans, carries extended statistics through
-a dump, and allows statistics on computed columns. Together they answer
+19 also counts generic and custom plans, can carry extended statistics
+through a dump, and allows statistics on virtual columns. Together they answer
 "why did this query change plan, and how do I keep the good one" better than
 any single feature has before.
 
