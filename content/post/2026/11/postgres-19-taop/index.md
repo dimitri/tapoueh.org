@@ -531,7 +531,7 @@ neighbouring questions:
   has two plans and only one of them is slow, these counts are the first
   clue.
 - **Extended statistics can travel with a dump.** `pg_dump --statistics`
-  now includes them, and the commit reads them from servers as old as 10.
+  now includes them, reading them from servers as old as 10.
   A plain `pg_dump` leaves statistics out: `--no-statistics` is the
   default. `pg_upgrade` is the other way round: it runs `pg_dump
   --statistics` unless told `--no-statistics`, so an upgrade to 19 carries
