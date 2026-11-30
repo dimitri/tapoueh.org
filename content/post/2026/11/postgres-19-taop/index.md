@@ -10,11 +10,14 @@ Postgres 19.0 was released on November 19. We covered the beta in
 September, in [Getting Ready for PostgreSQL
 19](/blog/2026/09/getting-ready-for-postgresql-19/) and [Plan Advice in
 PostgreSQL 19](/blog/2026/09/plan-advice-in-postgresql-19/). With the
-release out, we read the final release notes against everything we teach:
+release out, we're getting ready to bring The Art of PostgreSQL up to date:
 the book's chapters, the six units of the Core Course, the migration course,
-and their quizzes and exercises. This article is the result. It covers what
-19 changes in our material, what it gives us to teach, and what we find most
-interesting in it.
+and their quizzes and exercises. This article is our prep work for that
+update. We read the final release notes against everything we teach, and
+here is what we found: what 19 changes in our material, what it gives us to
+teach, what we find most interesting in it, and the plan we follow from
+here. The material keeps covering earlier versions, so every change adds 19
+next to what our readers already run.
 
 The release-day posts mostly lead with `REPACK`, plan advice and `ON
 CONFLICT DO SELECT`. Our review lands somewhere else. The change with the
@@ -47,13 +50,14 @@ seeded image for 19 is on its way.
 - **Full-text search and `pg_trgm` need a reindex after the upgrade** on
   some ICU and builtin-collation databases, and stemmers changed. We also
   update our explanation of the PG 18 step.
-- **Our EXPLAIN captures all need a re-run.** JIT is off by default,
-  subplans have new names, and 18's output changes are in there too.
+- **Our EXPLAIN captures get a 19 run.** JIT is off by default and
+  subplans have new names, so we capture the plans on 19 too and note what
+  each version prints, 18's output changes included.
 - **To teach:** `IGNORE NULLS`, `ON CONFLICT DO SELECT`, `CREATE SCHEMA`
   with forward references, `COPY` with `on_error set_null` and JSON output,
   `REPACK`, and a set of tools for keeping plans stable.
-- **To remove:** a `FOR PORTION OF` preview in a course. It was withdrawn
-  before the release.
+- **Previewed, then withdrawn:** a course section on `FOR PORTION OF`
+  becomes the temporal update every version supports.
 
 ---
 
@@ -76,8 +80,9 @@ constraints and more object types inside `CREATE SCHEMA`.
 We wrote up four of them in September, with the reasons for each one. One
 of them had also made it into a course: the Reliable Aggregation course had a
 "PostgreSQL 19 preview" on `FOR PORTION OF`, written against a beta. That
-section now goes. A temporal update is again a delete and re-insert, and 19's
-`range_minus_multi()` computes the pieces left over:
+section now shows the temporal update every version supports, a delete and
+re-insert, and adds 19's `range_minus_multi()` to compute the pieces left
+over:
 
 ```sql
 select range_minus_multi(
@@ -213,7 +218,7 @@ explain (costs off)
          ->  Seq Scan on drivers d
 ```
 
-So we keep the rule and rewrite the reason. Prefer `NOT EXISTS` because it
+So we keep the rule and extend the reason. Prefer `NOT EXISTS` because it
 means the same thing with or without `NULL`s, and declare `NOT NULL`
 wherever it's true, because the planner now uses it. Those two conversions are part of a
 series of changes in 19 that all read nullability:
@@ -224,13 +229,14 @@ series of changes in 19 that all read nullability:
 - `IS TRUE` and `IS FALSE` on a non-nullable input become plain boolean
   tests.
 
-That changes one of our recipes. To make a column of a large table `NOT
-NULL` without a long lock, the Data Modeling course adds `CHECK (col IS NOT
-NULL) NOT VALID` and then runs `VALIDATE CONSTRAINT`. The table ends up with a
-validated `CHECK`, while the catalog still records the column as nullable,
-and the catalog is what these rewrites read. Since 18 the direct form exists: `ALTER TABLE …
-ADD CONSTRAINT … NOT NULL col NOT VALID`, followed by a `VALIDATE` in its own
-transaction. That's the recipe we now teach.
+That adds a step to one of our recipes. To make a column of a large table
+`NOT NULL` without a long lock, the Data Modeling course adds `CHECK (col IS
+NOT NULL) NOT VALID` and then runs `VALIDATE CONSTRAINT`. The table ends up
+with a validated `CHECK`, while the catalog still records the column as
+nullable, and the catalog is what these rewrites read. The recipe keeps that
+form for 17 and earlier, and adds the direct form available since 18: `ALTER
+TABLE … ADD CONSTRAINT … NOT NULL col NOT VALID`, followed by a `VALIDATE`
+in its own transaction. On 19, that's the form the planner reads.
 
 ### Built-in random() takes over from our helpers
 
@@ -269,8 +275,9 @@ between. Here are 300,000 draws between 1 and 3:
 | 2 | 150,520 | 99,655 |
 | 3 | 74,509 | 100,251 |
 
-The helpers go, and the text now points at `random(min, max)`, which 19
-extends to `date`, `timestamp` and `timestamptz`.
+The helpers stay for earlier versions, and the text adds the built-in
+`random(min, max)`, which 19 extends to `date`, `timestamp` and
+`timestamptz`.
 
 ### Full-text search and pg_trgm after an upgrade
 
@@ -320,23 +327,24 @@ above.
   ```
 
 - **JIT is off by default.** The query plans course has a module on JIT
-  compilation, and its example now needs `set jit = on`. The `JIT:` block
-  also disappears from every other plan we captured.
+  compilation, and its example adds `set jit = on`, which works the same
+  on every version. On 19, the `JIT:` block also disappears from every
+  other plan we captured.
 - **Subplans have new names.** `SubPlan 1` is now `SubPlan expr_1`,
   `SubPlan any_1` or `exists_1`, depending on what the subplan computes.
-  Course text that quotes `SubPlan 1` moves to the new names.
+  Course text that quotes `SubPlan 1` adds the 19 names next to it.
 - **Our captured plans come from Postgres 16.** That predates 18's
   changes: fractional `rows=`, `Buffers:` printed by default with `ANALYZE`,
-  `Index Searches:` and B-tree skip scan. Skip scan also changes the
-  leftmost-prefix rule in the indexing module: an index on `(a, b)` can now
-  serve a filter on `b` alone when `a` has few distinct values.
+  `Index Searches:` and B-tree skip scan. The indexing module keeps its
+  leftmost-prefix rule and adds skip scan: since 18, an index on `(a, b)`
+  can serve a filter on `b` alone when `a` has few distinct values.
 - **Version labels.** The review also caught a few dates to update in our
   material:
   - `uuidv7()` arrived in 18.
   - `MERGE … WHEN NOT MATCHED BY SOURCE` arrived in 17.
   - pg_stat_statements split `blk_read_time` into `shared_blk_read_time`
-    and `local_blk_read_time` in 17, and one of our queries moves to the
-    new columns.
+    and `local_blk_read_time` in 17, and one of our queries gets a variant
+    for 17 and later.
 
 ---
 
@@ -512,15 +520,16 @@ neighbouring questions in the same course:
 
 ### And the rest, briefly
 
-- **`REPACK`** replaces both `VACUUM FULL` and `CLUSTER` in the book and in
-  the bloat module. `REPACK (CONCURRENTLY)` comes with its restrictions:
+- **`REPACK`** joins `VACUUM FULL` and `CLUSTER` in the book and in the
+  bloat module, as the 19 command for the same jobs. `REPACK
+  (CONCURRENTLY)` comes with its restrictions:
   - it needs a primary key or a replica identity;
   - it isn't MVCC-safe;
   - it takes a short exclusive lock at the end.
 - **Constraints:** `ALTER CONSTRAINT … [NOT] ENFORCED` now works on `CHECK`
   constraints. The constraints chapter is also where we catch up with 18:
-  the exchange-rates model moves to a temporal primary key with `WITHOUT
-  OVERLAPS` and a foreign key with `PERIOD`.
+  the exchange-rates model gains a variant with a temporal primary key
+  using `WITHOUT OVERLAPS` and a foreign key with `PERIOD`.
 - **SQL/JSON:** the jsonpath string methods (`lower()`, `split_part()`, and
   so on) are immutable, so they can go in an expression index. `IS JSON`
   now works on domains.
@@ -532,7 +541,7 @@ neighbouring questions in the same course:
     server restart.
   - Subscriptions can synchronize sequence values from the publisher.
 
-  These three rewrite the book's 2017-era section on scaling out.
+  These three extend the book's 2017-era section on scaling out.
 - **psql:** `\pset display_true` and `\pset display_false` change how
   booleans print, and `%S` puts the `search_path` in the prompt.
 - **Migration course:** `standard_conforming_strings` is now always on, so
@@ -570,17 +579,22 @@ credit Euler Taveira and me for this one.
 
 ## The update plan
 
-The list below is the work, in the order we're doing it:
+The list below is the work, in the order we're doing it. Every change adds
+to the material: our readers run earlier versions too, and the book and
+courses keep covering them.
 
-1. **Move the Lab to Postgres 19 by default,** and say so in one place in
-   the book instead of three.
-2. **Update what 19 changes.** That means the `FOR PORTION OF` section, the
+1. **Add Postgres 19 to the Lab and make it the default,** with earlier
+   versions still one setting away, and say so in one place in the book
+   instead of three.
+2. **Add what 19 changes,** next to what earlier versions do. That means the
+   `FOR PORTION OF` section, the
    `random()` helpers, the full-text search and `pg_trgm` upgrade section,
    the `NOT IN` reasoning, the JIT module, the pg_stat_statements query,
    and the version labels listed above.
-3. **Re-run every captured output on 19.0.** That's every `EXPLAIN` in the
+3. **Capture every output on 19.0 as well.** That's every `EXPLAIN` in the
    book, in the courses and in the exercise solutions, so that the 18 and
-   19 output changes show up as they really look.
+   19 output changes show up as they really look, next to what earlier
+   versions print.
 4. **Write the new material:**
    - `IGNORE NULLS` in the window functions course;
    - the locking section with `ON CONFLICT DO SELECT`;
@@ -589,8 +603,8 @@ The list below is the work, in the order we're doing it:
    - `COPY` in the opening chapter;
    - `REPACK`;
    - plan stability in the optimization course.
-5. **Update the quizzes.** Two book quizzes follow the `pg_trgm` and
-   `random()` changes, and one course quiz follows skip scan.
+5. **Extend the quizzes.** Two book quizzes add the `pg_trgm` and
+   `random()` changes, and one course quiz adds skip scan.
 
 Each of those changes ships to readers of the book and students of the
 course as it lands.
