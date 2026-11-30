@@ -366,9 +366,26 @@ notes limit it to ICU and builtin clusters.
   estimates, and on queries that run fast anyway, compiling could take
   longer than the query itself. A few more rows in a table were enough to
   cross `jit_above_cost` and make a query suddenly slower. Servers that
-  kept the default lose that performance cliff. Servers that run many large
-  analytical queries now set `jit = on` themselves, for example with `alter
-  database … set jit = on` or the same per role.
+  kept the default lose that performance cliff. Reporting workloads that
+  gained from JIT now turn it on where they run, per database or per role,
+  next to the other settings a reporting role usually gets:
+
+  ```sql
+  alter database reporting set jit = on;
+
+  alter role reporting set jit = on;
+  alter role reporting set work_mem = '256MB';
+  alter role reporting set max_parallel_workers_per_gather = 4;
+  alter role reporting set statement_timeout = '1h';
+  alter role reporting set lock_timeout = '5s';
+  ```
+
+  That's more memory for sorts and hashes, more parallel workers, room for
+  hour-long queries, and a quick exit when a lock is in the way. `work_mem`
+  applies to each sort or hash node in each parallel worker, so size it
+  with the number of concurrent reporting sessions in mind. `alter role
+  reporting in database reporting set …` targets one role in one database,
+  new sessions pick the settings up, and psql's `\drds` lists them.
 - **Subplans have new names.** `SubPlan 1` is now `SubPlan expr_1`,
   `SubPlan any_1` or `exists_1`, depending on what the subplan computes.
   Scripts and tools that read `EXPLAIN` text should expect the new names.
