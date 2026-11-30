@@ -122,6 +122,11 @@ On 19.0:
          ->  Seq Scan on drivers d
 ```
 
+`Right` means the hash is built on the side whose rows the join returns:
+the planner hashes the 864 drivers, scans the 1,119 race winners against
+that hash, and returns the drivers left without a match. That's the
+cheaper way round here, and Postgres has had this join type since 16.
+
 The proof comes from the schema. `drivers.number` is nullable, and a `NOT IN`
 over it keeps the hashed SubPlan on 19:
 
@@ -174,7 +179,9 @@ explain (costs off)
          ->  Seq Scan on drivers d
 ```
 
-19.0 knows that `resultid` can only be `NULL` when no row matched:
+19.0 knows that `resultid` can only be `NULL` when no row matched, and
+gives the same plan as the `NOT IN` query, since both now ask the same
+question:
 
 ```results
                QUERY PLAN
