@@ -1,5 +1,5 @@
 +++
-title     = "What PostgreSQL 19 Changes in the SQL We Already Wrote"
+title     = "What Changes for SQL in PostgreSQL 19"
 date      = "2026-11-30T12:00:00+0100"
 tags      = ["PostgreSQL", "SQL", "Performance"]
 categories = ["PostgreSQL", "SQL"]
