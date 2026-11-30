@@ -372,9 +372,16 @@ notes limit it to ICU and builtin clusters.
 - **Subplans have new names.** `SubPlan 1` is now `SubPlan expr_1`,
   `SubPlan any_1` or `exists_1`, depending on what the subplan computes.
   Scripts and tools that read `EXPLAIN` text should expect the new names.
-- **`standard_conforming_strings` is always on.** Dumps from other systems
-  with backslash-escaped strings, MySQL in particular, need converting
-  before they load.
+- **`standard_conforming_strings` is locked to `on`.** The default has been
+  `on` since 9.1, fifteen years ago, and 19 retires the legacy syntax where
+  a backslash escapes characters inside a plain `'…'` literal. The
+  parameter stays, because client libraries read it and dump scripts set
+  it, but `set standard_conforming_strings = off` now fails with `ERROR:
+  non-standard string literals are not supported`. Backslash escapes keep
+  working in `E'…'` strings, and `escape_string_warning` is gone. A dump
+  taken with a pre-19 `pg_dump` from a server running with the setting
+  `off` won't load into 19; 19's `pg_dump` sets it `on` in its own session
+  and produces a dump that loads.
 - **`log_lock_waits` is on by default,** so lock waits longer than
   `deadlock_timeout` reach the server log.
 
@@ -559,5 +566,7 @@ checklist:
    that run large analytical queries.
 5. **Output:** check code that reads `json_array()` over a query that can
    return no rows, and tools that parse `EXPLAIN` subplan names.
-6. **Data loading:** convert backslash-escaped strings before loading them.
+6. **Strings:** find the applications and scripts that set
+   `standard_conforming_strings` or `escape_string_warning`, take dumps
+   with 19's `pg_dump`, and move backslash escapes to `E'…'` strings.
 7. **Replicas:** give `WAIT FOR LSN` a `TIMEOUT` until 19.1.
