@@ -322,7 +322,8 @@ restored copy or a test upgrade.
 
 ### Full-text search and pg_trgm after an upgrade
 
-Two changes in 19 affect indexes and stored values built on an earlier version:
+Two changes in 19 affect indexes and stored values built on an earlier
+version:
 
 - **Character classification follows the database's collation provider.**
   The databases concerned use ICU or builtin, with a locale that classifies
