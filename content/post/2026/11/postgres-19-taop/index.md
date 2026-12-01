@@ -1,6 +1,6 @@
 +++
 title     = "What Changes for SQL in PostgreSQL 19"
-date      = "2026-12-01T13:55:00+0100"
+date      = "2026-12-01T15:23:49+0100"
 tags      = ["PostgreSQL", "SQL", "Performance"]
 categories = ["PostgreSQL", "SQL"]
 icon      = "🐘"
