@@ -4,6 +4,7 @@ date      = "2026-09-03T15:09:30+0200"
 tags      = ["PostgreSQL", "SQL"]
 categories = ["PostgreSQL", "SQL"]
 icon      = "🐘"
+thumbnailImage = "/img/postgresql-19.svg"
 +++
 
 PostgreSQL 19 Beta 3 shipped on August 13, 2026, and [the release
