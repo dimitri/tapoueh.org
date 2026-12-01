@@ -69,6 +69,40 @@ select range_minus_multi(
  [2020-01-01,2021-01-01)
 ```
 
+It's a function rather than an operator because an operator returns one
+value. Range subtraction with `-` must return a single range, so it fails
+as soon as the result would be two pieces:
+
+```sql
+select daterange('2014-01-01', '2021-01-01')
+     - daterange('2017-01-01', '2020-01-01');
+```
+
+```results
+ERROR:  result of range difference would not be contiguous
+```
+
+`range_minus_multi()` returns a set instead: no row when nothing is left,
+one row, or two when the second range splits the first. It was added for
+`FOR PORTION OF`, to compute the leftover history to re-insert, and it
+stayed in 19 after the revert.
+
+Multiranges, available since 14, hold several pieces in one value, so `-`
+on them never fails, and `unnest()` turns the result into rows. On 18, this
+gives the same two rows as `range_minus_multi()` on 19:
+
+```sql
+select unnest(datemultirange(daterange('2014-01-01', '2021-01-01'))
+            - datemultirange(daterange('2017-01-01', '2020-01-01')));
+```
+
+```results
+         unnest
+-------------------------
+ [2014-01-01,2017-01-01)
+ [2020-01-01,2021-01-01)
+```
+
 The lesson is about writing ahead of a release: a feature committed
 to the development branch becomes part of the release on release day. This
 cycle showed it seven times.
