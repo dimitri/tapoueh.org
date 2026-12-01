@@ -13,9 +13,9 @@ here in September, [Getting Ready for PostgreSQL
 PostgreSQL 19](/blog/2026/09/plan-advice-in-postgresql-19/). Before updating
 The Art of PostgreSQL for 19, we ran the queries it teaches on 19.0 and on
 18.6, and read the final release notes against them. This article is what
-we found, limited to what 19 changes: 7 headline features withdrawn before
-the release, 11 changes that reach SQL you already wrote, about 20 new
-features, and an 8-step checklist for the upgrade.
+we found, limited to what Postgres 19 changes: 7 headline features
+withdrawn before the release, 11 changes that reach SQL you already wrote,
+about 20 new features, and an 8-step checklist for the upgrade.
 
 The release-day posts mostly lead with `REPACK`, plan advice and `ON
 CONFLICT DO SELECT`. For SQL that already exists, the change with the most
