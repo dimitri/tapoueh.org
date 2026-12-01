@@ -713,8 +713,16 @@ Postgres release, so pulling a feature a month before it ships stays an
 option, one that is much harder to take with a date promised to a market.
 
 **A personal note.** 19 also adds event triggers written in PL/Python. I
-wrote event triggers in the first place, back in 9.3, and the release notes
-credit Euler Taveira and me for this one.
+wrote event triggers in the first place, for 9.3, and in September 2013 I
+proposed [the patches to support them in PL/Tcl, PL/Perl and
+PL/Python](https://www.postgresql.org/message-id/flat/m2ob7wihex.fsf%402ndQuadrant.fr).
+PL/Tcl and PL/Perl made it into 9.4. The PL/Python patch failed its
+regression tests and was never finished. In July 2025, Euler Taveira
+[picked it up from that
+thread](https://www.postgresql.org/message-id/flat/03f03515-2068-4f5b-b357-8fb540883c38%40app.fastmail.com),
+and [the
+commit](https://git.postgresql.org/gitweb/?p=postgresql.git;a=commitdiff;h=53eff471c69dc8b0c01f046d3fdcc460eb90d0e5)
+lists me as co-author, twelve years later.
 
 ---
 
