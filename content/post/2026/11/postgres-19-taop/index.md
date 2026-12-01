@@ -103,9 +103,11 @@ select unnest(datemultirange(daterange('2014-01-01', '2021-01-01'))
  [2020-01-01,2021-01-01)
 ```
 
-The lesson is about writing ahead of a release: a feature committed
-to the development branch becomes part of the release on release day. This
-cycle showed it seven times.
+If you tried 19 during the beta, or read about it then, the September
+article here included, check each feature against the 19.0 release notes
+before relying on it. A script written on a beta with `GROUP BY ALL`,
+`FOR PORTION OF` or `MERGE PARTITIONS` fails on 19.0 with a syntax
+error.
 
 ---
 
