@@ -156,7 +156,7 @@ projects, the same tools are what let one person close the gap.
 
 Releases come first. pgcopydb v0.19 is the closest, with the CDC work
 above. pg_auto_failover 2.3 packages the 86 commits since 2.2. pgloader 4.0
-replaces 3.6.9 once the open v4 pull requests are merged.
+replaces 3.6.10 once the open v4 pull requests are merged.
 <!-- [ADJUST] dates per release, once decided. -->
 
 After the releases, the largest piece of work is in pg_auto_failover:
