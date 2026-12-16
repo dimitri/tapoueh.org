@@ -59,15 +59,15 @@ when it is. When the employment ended, the license stayed and the users
 stayed. The time to review pull requests, answer issues, test new Postgres
 major versions and cut releases did not.
 
-The effect is visible in the history. pgloader's last release is 3.6.9, from
-October 2022. pg_auto_failover's last release is 2.2, from April 2025.
+The effect is visible in the history. pgloader's last release is 3.6.10, from
+November 2023. pg_auto_failover's last release is 2.2, from April 2025.
 pgcopydb went from August 2024 to June 2026 between v0.17 and v0.18.
 
 ## Since June
 
 | Project          | PRs merged | Issues closed | Last release      | Unreleased on main |
 |------------------|-----------:|--------------:|-------------------|--------------------|
-| pgloader         |         57 |           408 | 3.6.9, Oct 2022   | v4, 3 months of fixes |
+| pgloader         |         57 |           408 | 3.6.10, Nov 2023  | v4, 3 months of fixes |
 | pg_auto_failover |         61 |            26 | 2.2, Apr 2025     | 86 commits         |
 | pgcopydb         |         80 |            65 | v0.18, Jun 2026   | 27 commits         |
 
