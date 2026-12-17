@@ -13,11 +13,9 @@ the oss.theartofpostgresql.com pages and the Q4 report published that day.
 Refresh them the day before publication (commands at the end of this
 comment); the response-time table is copied from the oss home page.
 
-OPEN DECISIONS, marked [DECISION] in the text:
-  1. Share funding results or not (section "Quarterly releases").
-  2. Say how one maintainer merged ~200 PRs in six months (AI-assisted
-     maintenance), or leave it out. A candidate paragraph is in a comment
-     at the end of "Since June".
+DECIDED 2026-12-18: no funding results (this is the public launch of
+the program); the "how ~200 PRs got merged" paragraph stays generic about
+AI tools and names no vendor.
 
 PREREQUISITES before publication:
   - pgcopydb v0.19 is tagged, so the post links a release, not a branch;
@@ -187,20 +185,15 @@ rewritten on SQLite. Most of the commits since then work on `pgcopydb follow`:
 - rows with `REPLICA IDENTITY FULL` are located by primary key when one
   exists ([#1076](https://github.com/dimitri/pgcopydb/pull/1076)).
 
-<!--
-[DECISION 2] Candidate paragraph on how the work got done. Keep, rewrite
-or drop:
-
-One maintainer merging close to 200 pull requests in six months raises a
-question, and the answer is that I work with an AI coding assistant. I
-write the issue analysis and the plan, the assistant writes most of the
-code and the tests, and I review every diff before it merges. The tests
-matter more than before: each pg_auto_failover fix above comes with a
-pgaftest scenario that reproduces the failure first, and each pgcopydb CDC
-fix with a test in the CI matrix. Robert Haas wrote recently about LLMs
-finding bugs faster than people can fix them [LINK]; on these three
-projects, the same tools are what let one person close the gap.
--->
+Merging about 200 pull requests in six months as a single maintainer
+comes from four things working together. A process: every change starts
+from a written analysis of the issue and a plan, and lands with a test that
+reproduces the problem. A CI that can be trusted: the pg_auto_failover
+suite replays failover scenarios one transition at a time, and the pgcopydb
+CDC tests run against the three logical decoding plugins. Knowledge of the
+code bases, which I wrote, so that a plan starts from the right place and a
+review knows where to look. And AI coding assistance for much of the
+writing, with every diff reviewed before it merges.
 
 ## What comes next
 
@@ -269,15 +262,6 @@ and features it needs prioritized and credited in the release notes. A
 **Priority fix** puts one blocking issue at the top of the funded queue,
 scheduled for the next release if it can be reproduced. The
 [members page](https://yesql.fr/en/members/) lists all of them.
-
-<!--
-[DECISION 1] Results. Options:
-  (a) one sentence with the number of paying organisations, no amounts;
-  (b) nothing;
-  (c) a short "where it stands" paragraph, e.g. "today the contracts fund
-      N days a month, which covers releases for pgcopydb only".
-(c) gives the reader the gap to close, which is what the section asks for.
--->
 
 The broader question, how anyone funds an open source maintainer without
 an employer in the loop, has more answers than these: GitHub Sponsors,
@@ -349,8 +333,7 @@ together, each for a part of the cost.
   vulnerability reporting. Only the current release and the development
   branch are supported: fixes, security fixes included, land there.
 
-I use AI coding tools on these projects, and their cost is a maintenance
-cost, like CI runners and test machines. What funding pays for is the part
+The AI tools are a maintenance cost, like CI runners and test machines. What funding pays for is the part
 a tool does not do: reproducing an issue reported from production,
 deciding what a project does and does not do, reviewing every change,
 handling security reports, and answering for each release. The rules for
