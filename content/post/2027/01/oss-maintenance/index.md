@@ -8,8 +8,10 @@ icon      = "🛠️"
 +++
 
 <!--
-DRAFT, 2026-12-17. Numbers are from GitHub on 2026-12-16; refresh them the
-day before publication (commands at the end of this comment).
+DRAFT, 2026-12-17. Numbers are from GitHub on 2026-12-17, and agree with
+the oss.theartofpostgresql.com pages and the Q4 report published that day.
+Refresh them the day before publication (commands at the end of this
+comment); the response-time table is copied from the oss home page.
 
 OPEN DECISIONS, marked [DECISION] in the text:
   1. Share funding results or not (section "Quarterly releases").
@@ -19,14 +21,17 @@ OPEN DECISIONS, marked [DECISION] in the text:
 
 PREREQUISITES before publication:
   - pgcopydb v0.19 is tagged, so the post links a release, not a branch;
-  - release dates for pg_auto_failover and pgloader 4.0 are decided;
   - the Oracle campaign figures in the campaign shortcode call match
     yesql.fr data/campaigns/oracle-pgloader-v4.toml (raised, backers,
-    updated).
+    updated);
+  - if hapostgres/pg_auto_failover#1213 is merged, add pg_auto_failover to
+    the security policy sentence in "What this changes for users";
+  - the "172 waiting" figure matches the latest quarterly report.
 
 REFRESH:
   gh pr list -R <repo> --state merged --search "merged:2026-06-01..<date>" -L 500 --json number --jq length
   gh issue list -R <repo> --state closed --search "closed:2026-06-01..<date>" -L 1000 --json number --jq length
+  gh api repos/<repo>/compare/<last-tag>...main --jq .ahead_by
 -->
 
 pgloader, pgcopydb and pg_auto_failover move data into Postgres, copy it
@@ -37,11 +42,11 @@ option, and pgloader has been migrating MySQL, SQL Server and SQLite
 databases to Postgres since 2013.
 
 All three were paid work when they started. Today none of them is, and
-since June 2026 their repositories merged 198 pull requests, against 35 in
+since June 2026 their repositories merged 201 pull requests, against 35 in
 the seventeen months before. This article covers what changed in each
 project, what comes next, and how the work is funded now that no employer
-pays for it: quarterly releases, and one feature funded on its own, Oracle
-support in pgloader.
+pays for it: funded maintenance, with releases that target a quarterly
+cadence, and one feature funded on its own, Oracle support in pgloader.
 
 <!--more-->
 <!--toc-->
@@ -72,12 +77,37 @@ pgcopydb went from August 2024 to June 2026 between v0.17 and v0.18.
 
 | Project          | PRs merged | Issues closed | Last release      | Unreleased on main |
 |------------------|-----------:|--------------:|-------------------|--------------------|
-| pgloader         |         57 |           408 | 3.6.10, Nov 2023  | v4, 3 months of fixes |
-| pg_auto_failover |         61 |            26 | 2.2, Apr 2025     | 86 commits         |
-| pgcopydb         |         80 |            65 | v0.18, Jun 2026   | 27 commits         |
+| pgloader         |         58 |           408 | 3.6.10, Nov 2023  | v4, published as the v4-dev pre-release |
+| pg_auto_failover |         62 |            26 | 2.2, Apr 2025     | 92 commits         |
+| pgcopydb         |         81 |            65 | v0.18, Jun 2026   | 28 commits         |
 
-Counts run from June 1 to December 16, 2026. Over the seventeen months
+Counts run from June 1 to December 17, 2026. Over the seventeen months
 before, the same three repositories merged 1, 12 and 22 pull requests.
+
+Merged pull requests count the work done. What contributing looked like
+while nobody was paid to answer shows in another number: the share of
+issues and pull requests from outside contributors that got a first reply
+from a maintainer within seven days.
+
+| Project          | Period                 | Issues | Pull requests |
+|------------------|------------------------|-------:|--------------:|
+| pg_auto_failover | funded, to end of 2022 |    69% |           76% |
+|                  | unfunded, since 2023   |    11% |            8% |
+| pgcopydb         | funded, to end of 2024 |    76% |           86% |
+|                  | unfunded, since 2025   |    13% |           36% |
+| pgloader         | funded, 2012–2016      |    95% |           97% |
+|                  | unfunded, 2017–2020    |    73% |           75% |
+|                  | unfunded, since 2021   |    10% |           26% |
+
+These rates were computed from the GitHub API on December 17, 2026, and
+the same figures are charted on the
+[program's home page](https://oss.theartofpostgresql.com/#evidence).
+[The quarterly reports](https://oss.theartofpostgresql.com/letters/)
+publish them every quarter. The reports start in July, so their windows
+differ from this article's: of the 201 pull requests above, 108 merged in
+June, with the pgloader v4 merge and the pgcopydb v0.18 release. The
+other 93 are listed one by one in the Q3 and Q4 reports, plus the two
+security policies merged after the Q4 report was published.
 
 ### pgloader: v4 on the JVM
 
@@ -103,7 +133,7 @@ JAR is published from main at the
 
 ### pg_auto_failover: failover correctness
 
-Most of the 86 commits since 2.2 fix situations where a cluster could end
+Most of the commits since 2.2 fix situations where a cluster could end
 up stuck or with two primaries:
 
 - support for Postgres 17, 18 and 19;
@@ -137,7 +167,7 @@ is how most of the fixes above were reproduced before being fixed.
 ### pgcopydb: CDC that survives cutover
 
 v0.18 shipped in June with Postgres 17 and 18 support and a CDC engine
-rewritten on SQLite. The 27 commits since then work on `pgcopydb follow`:
+rewritten on SQLite. Most of the commits since then work on `pgcopydb follow`:
 
 - DDL executed on the source is replicated through logical decoding as a
   typed message, so the target schema follows the source during a
@@ -175,9 +205,8 @@ projects, the same tools are what let one person close the gap.
 ## What comes next
 
 Releases come first. pgcopydb v0.19 is the closest, with the CDC work
-above. pg_auto_failover 2.3 packages the 86 commits since 2.2. pgloader 4.0
-replaces 3.6.10 once the open v4 pull requests are merged.
-<!-- [ADJUST] dates per release, once decided. -->
+above. pg_auto_failover 2.3 packages the commits since 2.2. pgloader 4.0
+is the next planned release, after the open v4 pull requests.
 
 After the releases, the largest piece of work is in pg_auto_failover:
 **pg_walserver**, under review in
@@ -198,42 +227,48 @@ The other items, with the issues they come from, are on the
 - pgloader: Oracle as a source, `ON CONFLICT DO NOTHING`, and writing the
   migration to a SQL file instead of applying it.
 
-## Quarterly releases
+## How the maintenance is funded
 
-The schedule I am willing to organize is one release per project per
-quarter. Before each release, the open pull requests are triaged and either
-merged, answered with the changes they need, or closed with the reason. The
-release notes say what changed and which issues it closes, and packages
-follow.
+Releases target a quarterly cadence; funding is what makes each cycle
+happen. A cycle starts with triage: open pull requests are merged, answered
+with the changes they need, or closed with a reason, and the release notes
+list what changed and which issues it closes.
+[How Funded Maintenance Works](https://oss.theartofpostgresql.com/how-it-works/)
+describes the order of work, how releases follow PostgreSQL major versions,
+and what funding does not buy. The quarterly reports account for each
+quarter, including a cycle that did not happen.
 
-That schedule is a commitment of maintainer time every week of the year,
-and it holds only when that time is funded. Two kinds of contracts get it
-there:
+Two kinds of contracts fund the work:
 
 - **A couple of partners.** A [partner](https://oss.theartofpostgresql.com/partner/)
-  is a consultancy, a PostgreSQL vendor or a cloud provider whose customers
-  run these tools. One partner contract stands for many deployments: the
-  partner's support desk gets a direct path to upstream for its customers'
-  problems, input on the roadmap, and a listing in the partner directory.
-  The contracts are annual.
+  is a consultancy, a PostgreSQL vendor or a cloud provider that ships,
+  hosts or supports these tools for its customers. One partner contract
+  stands for many deployments. From the Silver tier up, the partner's
+  issues get a written first assessment within 5 business days, which is a
+  target; from Gold up, the partner has input on the roadmap; and every
+  partner is listed in the partner directory. The contracts are annual.
 - **Many single sponsoring contracts.** A
   [member](https://yesql.fr/en/members/) is a company that runs one of the
-  tools in its own production. Its contract covers its own issues and pull
-  requests, which move ahead in the queue according to the tier. The
-  contracts are monthly or annual, paid by card or on invoice with a
-  purchase order.
+  tools in its own production. From the Professional tier up, its issues
+  get a written first assessment within 5 business days, also a target,
+  ahead of the public queue; the Sponsor tier adds roadmap input and time
+  set aside in each release cycle. The contracts are monthly or annual, at
+  the same price, paid by card or on invoice with a purchase order.
 
 The difference is who the contract speaks for: a partner for its customer
-base, a member for its own systems. Either way, the projects stay under
-their current licenses, and everything merged is public. Paying never buys
-a private fork or a feature kept from other users: a fix funded by one
-company ships to everyone in the next release.
+base, a member for its own systems. Both cover the four tools in the
+program: the three in this article, and pgextwlist, whose 1.20 release
+shipped in July. Either way, the projects stay under their current
+licenses, and everything merged is public. Paying never buys a private fork
+or a feature kept from other users: a fix funded by one company is
+published for everyone.
 
-Two one-off options sit next to the recurring contracts: a release sponsor
-chooses which pull requests and features go into one release of one
-project, and a fast lane pays for one blocking issue to be fixed in the
-next release. The [members page](https://yesql.fr/en/members/) lists
-all of them.
+Two one-off options sit next to the recurring contracts. A **Release
+Sponsor** funds one release cycle of one project, with the pull requests
+and features it needs prioritized and credited in the release notes. A
+**Priority fix** puts one blocking issue at the top of the funded queue,
+scheduled for the next release if it can be reproduced. The
+[members page](https://yesql.fr/en/members/) lists all of them.
 
 <!--
 [DECISION 1] Results. Options:
@@ -286,10 +321,12 @@ not charged. Above it, work starts and ships continuously in pgloader, under
 the PostgreSQL license. Between the threshold and the target, the scope is
 cut from the bottom of the list above, and the list of what will ship is
 published before development starts. The amount raised so far is my own
-investment, to scope the work before asking anyone else.
+investment, to scope the work before asking anyone else, and I am still
+its only backer: until this article, the campaign was not announced
+anywhere. This is where the asking starts.
 
 {{< campaign raised="7500" target="50000" threshold="30000" backers="1"
-    updated="2026-09-03"
+    updated="2026-12-17"
     url="https://yesql.fr/en/campaigns/oracle-pgloader-v4/"
     label="See the campaign and back it" >}}
 
@@ -299,13 +336,26 @@ together, each for a part of the cost.
 
 ## What this changes for users
 
-- Releases follow a quarterly schedule as soon as the funding allows it,
-  starting with pgcopydb v0.19.
-- Pull requests get a review. More than forty pull requests from outside
-  contributors are open across the three projects, the oldest from 2020.
-  They are triaged before each release.
-- Issues that block production go first, whoever reports them. Contracts
-  set the order among the rest.
+- Releases target a quarterly cadence, starting with pgcopydb v0.19;
+  funding is what makes each cycle happen.
+- Security reports and data-loss bugs go first, for everyone, whatever the
+  funding. Funded tiers come next, and the public queue last.
+- Outside contributions are triaged before each release. On December 17,
+  172 issues and pull requests from outside contributors were waiting for
+  a first reply across the three projects, as the
+  [Q4 report's backlog table](https://oss.theartofpostgresql.com/letters/2026-q4/#everything-that-closed)
+  shows.
+- pgloader and pgcopydb publish a security policy with private
+  vulnerability reporting. Only the current release and the development
+  branch are supported: fixes, security fixes included, land there.
+
+I use AI coding tools on these projects, and their cost is a maintenance
+cost, like CI runners and test machines. What funding pays for is the part
+a tool does not do: reproducing an issue reported from production,
+deciding what a project does and does not do, reviewing every change,
+handling security reports, and answering for each release. The rules for
+AI-assisted contributions are in
+[Funded Maintenance in the Age of AI](https://oss.theartofpostgresql.com/ai/).
 
 If your company runs one of these tools in production, the
 [roadmap](https://oss.theartofpostgresql.com/roadmap/) shows what is
