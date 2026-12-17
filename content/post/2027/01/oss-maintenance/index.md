@@ -59,7 +59,8 @@ REFRESH:
 
 pgloader started in 2005 as a Python program to load CSV files into
 Postgres, rewritten from pgimport, a TCL tool by Jan Wieck, a PostgreSQL
-major contributor. I was on the board of Dalibo then, and Dalibo's customers
+major contributor. The first files it loaded came from Informix, as output
+by its `UNLOAD` command, and that was the first format pgloader supported. I was on the board of Dalibo then, and Dalibo's customers
 paid for the work. The Common Lisp version followed in 2013, for Galaxya, a
 customer of 2ndQuadrant France, the company I co-founded: its migration away
 from MySQL had a downtime window the Python version was too slow for, and
