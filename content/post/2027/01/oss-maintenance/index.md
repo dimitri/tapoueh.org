@@ -57,12 +57,18 @@ REFRESH:
 
 ## Where these projects come from
 
-pgloader started in 2005 as a Python script to load CSV files, and became a
-Common Lisp program in 2013 that migrates whole databases from MySQL, SQL
-Server and SQLite. Its larger features were paid for by the companies that
-needed them: [Redpill Linpro](https://www.redpill-linpro.com/) sponsored the
-SQL Server source for one of its customers' migrations, and it shipped to
-every pgloader user. pg_auto_failover was written at Citus Data and
+pgloader started in 2005 as a Python program to load CSV files into
+Postgres, rewritten from pgimport, a TCL tool by Jan Wieck, a PostgreSQL
+major contributor. I was on the board of Dalibo then, and Dalibo's customers
+paid for the work. The Common Lisp version followed in 2013, for Galaxya, a
+customer of 2ndQuadrant France, the company I co-founded: its migration away
+from MySQL had a downtime window the Python version was too slow for, and
+the goal became to migrate a whole MySQL database to Postgres in a single
+command, as told at the time in
+[pgloader: what's next?](/blog/2013/01/pgloader-whats-next/). Later
+features were paid for the same way: [Redpill Linpro](https://www.redpill-linpro.com/)
+sponsored the SQL Server source for one of its customers' migrations, and
+it shipped to every pgloader user. pg_auto_failover was written at Citus Data and
 published in May 2019, a few months after Microsoft acquired the company.
 pgcopydb started at Microsoft in December 2021, to move customer databases
 between Postgres services faster than `pg_dump | pg_restore` can.
