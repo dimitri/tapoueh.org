@@ -57,22 +57,49 @@ REFRESH:
 
 ## Where these projects come from
 
-pgloader started in 2005 as a Python program to load CSV files into
-Postgres, rewritten from pgimport, a TCL tool by Jan Wieck, a PostgreSQL
-major contributor. The first files it loaded came from Informix, as output
-by its `UNLOAD` command, and that was the first format pgloader supported. I was on the board of Dalibo then, and Dalibo's customers
-paid for the work. The Common Lisp version followed in 2013, for Galaxya, a
-customer of 2ndQuadrant France, the company I co-founded: its migration away
-from MySQL had a downtime window the Python version was too slow for, and
-the goal became to migrate a whole MySQL database to Postgres in a single
-command, as told at the time in
-[pgloader: what's next?](/blog/2013/01/pgloader-whats-next/). Later
-features were paid for the same way: [Redpill Linpro](https://www.redpill-linpro.com/)
-sponsored the SQL Server source for one of its customers' migrations, and
-it shipped to every pgloader user. pg_auto_failover was written at Citus Data and
-published in May 2019, a few months after Microsoft acquired the company.
-pgcopydb started at Microsoft in December 2021, to move customer databases
-between Postgres services faster than `pg_dump | pg_restore` can.
+{{< timeline >}}
+{{< milestone year="2026" title="Back on all three" >}}
+pgloader v4, rewritten on the JVM, merges in June. By December the three
+projects have merged 201 pull requests, and the funded maintenance program
+opens.
+{{< /milestone >}}
+{{< milestone year="2022–2024" title="The funding ends" >}}
+Funded work stops on pg_auto_failover at the end of 2022, and on pgcopydb at
+the end of 2024. Both stay in production where they were deployed, and
+their users keep opening issues.
+{{< /milestone >}}
+{{< milestone year="2021" title="pgcopydb" >}}
+Started at Microsoft in December, to move customer databases between
+Postgres services faster than `pg_dump | pg_restore` can.
+{{< /milestone >}}
+{{< milestone year="2019" title="pg_auto_failover" >}}
+Written at Citus Data and published in May, a few months after Microsoft
+acquired the company.
+{{< /milestone >}}
+{{< milestone year="2017" title="pgloader, unfunded" >}}
+pgloader has no funding of its own any more, and its maintenance moves to my
+free time, as described in 2018 in
+[Sustainable Open Source Development](/blog/2018/02/sustainable-open-source-development/).
+{{< /milestone >}}
+{{< milestone year="2014" title="pgloader: SQL Server" >}}
+[Redpill Linpro](https://www.redpill-linpro.com/) sponsors the SQL Server
+source for one of its customers' migrations, and it ships to every pgloader
+user.
+{{< /milestone >}}
+{{< milestone year="2013" title="pgloader in Common Lisp" >}}
+For Galaxya, a customer of 2ndQuadrant France, the company I co-founded: its
+migration away from MySQL has a downtime window the Python version is too
+slow for. The goal becomes a whole MySQL database migrated to Postgres in a
+single command, as told at the time in
+[pgloader: what's next?](/blog/2013/01/pgloader-whats-next/).
+{{< /milestone >}}
+{{< milestone year="2005" title="pgloader in Python" >}}
+Rewritten from pgimport, a TCL tool by Jan Wieck, a PostgreSQL major
+contributor, to load CSV files into Postgres; the first ones came from
+Informix's `UNLOAD` command. I was on the board of Dalibo, and Dalibo's
+customers paid for the work.
+{{< /milestone >}}
+{{< /timeline >}}
 
 In each case an employer or a customer paid for the time, and the code was
 published under an open source license because users and the company both
