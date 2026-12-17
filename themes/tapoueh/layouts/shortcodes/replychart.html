@@ -1,0 +1,38 @@
+{{- /*
+  Paired horizontal bars: share of outside issues and pull requests with a
+  first maintainer reply within 7 days, per project and period. One row per
+  line of .Inner, fields separated by "|":
+    project | period | issues % | pull requests % | funded|mid|unfunded
+  Leave project empty to continue the previous project's group.
+  Params: label (aria-label), note (markdown, under the chart).
+*/ -}}
+{{- $rows := slice -}}
+{{- range split (strings.TrimSpace .Inner) "\n" -}}
+  {{- $l := strings.TrimSpace . -}}
+  {{- if $l -}}
+    {{- $f := split $l "|" -}}
+    {{- $rows = $rows | append (dict "project" (strings.TrimSpace (index $f 0)) "period" (strings.TrimSpace (index $f 1)) "issues" (int (strings.TrimSpace (index $f 2))) "prs" (int (strings.TrimSpace (index $f 3))) "kind" (strings.TrimSpace (index $f 4))) -}}
+  {{- end -}}
+{{- end -}}
+<figure class="replychart" role="group" aria-label="{{ .Get "label" | default "Share of outside issues and pull requests with a first maintainer reply within 7 days" }}">
+  <div class="rc-head"><span></span><span>Issues, first reply within 7 days</span><span>Pull requests, first reply within 7 days</span></div>
+  {{- $open := false -}}
+  {{- range $rows -}}
+    {{- if .project -}}
+      {{- if $open }}</div>{{ end -}}
+      <div class="rc-project"><p class="rc-name">{{ .project }}</p>
+      {{- $open = true -}}
+    {{- end }}
+    <div class="rc-row rc-{{ .kind }}">
+      <span class="rc-period">{{ .period }}</span>
+      {{- range slice .issues .prs }}
+      <span class="rc-bar"><i style="width:{{ . }}%"></i>{{ if ge . 30 }}<b class="in">{{ . }}%</b>{{ else }}<b style="left:calc({{ . }}% + 6px)">{{ . }}%</b>{{ end }}</span>
+      {{- end }}
+    </div>
+  {{- end -}}
+  {{- if $open }}</div>{{ end }}
+  <figcaption>
+    <p class="rc-legend"><span class="rc-key rc-funded"></span>Funded <span class="rc-key rc-mid"></span>Unfunded, earlier <span class="rc-key rc-unfunded"></span>Unfunded, latest period</p>
+    {{- with .Get "note" }}<p>{{ . | markdownify }}</p>{{ end }}
+  </figcaption>
+</figure>

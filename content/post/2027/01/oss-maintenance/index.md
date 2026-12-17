@@ -18,7 +18,7 @@ All three were paid work when they started. Today none of them is, and
 the issue trackers show what that does to a project: while the work was
 funded, 69% to 95% of the issues opened by outside contributors got a reply
 from a maintainer within a week; in recent years, 10% to 13% do.
-Since June 2026 the three repositories merged 201 pull requests, against 35
+Since June 2026 the three repositories merged 202 pull requests, against 35
 in the seventeen months before. Here is what changed in each project, how
 the work can be funded from now on, and the first feature put up for
 funding on its own: Oracle support in pgloader, asked for since 2015.
@@ -41,8 +41,8 @@ PREREQUISITES before publication:
   - the Oracle campaign figures in the campaign shortcode call match
     yesql.fr data/campaigns/oracle-pgloader-v4.toml (raised, backers,
     updated);
-  - if hapostgres/pg_auto_failover#1213 is merged, add pg_auto_failover to
-    the security policy sentence in "What this changes for users";
+  - the monthly chart in "Since June" is refreshed (gh pr list, mergedAt
+    bucketed by month);
   - the "172 waiting" figure matches the latest quarterly report;
   - the pgBackRest paragraph still matches pgbackrest.org/news.html.
 
@@ -102,7 +102,7 @@ their users keep opening issues.
 {{< /milestone >}}
 {{< milestone year="2026" title="Back on all three" >}}
 pgloader v4, rewritten on the JVM, merges in June. By December the three
-projects have merged 201 pull requests, and the funded maintenance program
+projects have merged 202 pull requests, and the funded maintenance program
 opens.
 {{< /milestone >}}
 {{< /timeline >}}
@@ -120,15 +120,15 @@ and v0.18. The second is how long outside contributors wait for an answer,
 measured as the share of their issues and pull requests that got a first
 reply from a maintainer within seven days:
 
-| Project          | Period                 | Issues | Pull requests |
-|------------------|------------------------|-------:|--------------:|
-| pg_auto_failover | funded, to end of 2022 |    69% |           76% |
-|                  | unfunded, since 2023   |    11% |            8% |
-| pgcopydb         | funded, to end of 2024 |    76% |           86% |
-|                  | unfunded, since 2025   |    13% |           36% |
-| pgloader         | funded, 2012–2016      |    95% |           97% |
-|                  | unfunded, 2017–2020    |    73% |           75% |
-|                  | unfunded, since 2021   |    10% |           26% |
+{{< replychart >}}
+pg_auto_failover | Funded, to end of 2022 | 69 | 76 | funded
+                 | Unfunded, since 2023   | 11 | 8  | unfunded
+pgcopydb         | Funded, to end of 2024 | 76 | 86 | funded
+                 | Unfunded, since 2025   | 13 | 36 | unfunded
+pgloader         | Funded, 2012–2016      | 95 | 97 | funded
+                 | Unfunded, 2017–2020    | 73 | 75 | mid
+                 | Unfunded, since 2021   | 10 | 26 | unfunded
+{{< /replychart >}}
 
 These rates were computed from the GitHub API on December 17, 2026. The
 same figures are charted on the
@@ -141,15 +141,44 @@ publish them every quarter.
 | Project          | PRs merged | Issues closed | Last release      | Unreleased on main |
 |------------------|-----------:|--------------:|-------------------|--------------------|
 | pgloader         |         58 |           408 | 3.6.10, Nov 2023  | v4, published as the v4-dev pre-release |
-| pg_auto_failover |         62 |            26 | 2.2, Apr 2025     | 92 commits         |
+| pg_auto_failover |         63 |            26 | 2.2, Apr 2025     | 93 commits         |
 | pgcopydb         |         81 |            65 | v0.18, Jun 2026   | 28 commits         |
 
 Counts run from June 1 to December 17, 2026. Over the seventeen months
 before, the same three repositories merged 1, 12 and 22 pull requests.
 The quarterly reports start in July, so 108 of these pull requests, merged
 in June with the pgloader v4 merge and the pgcopydb v0.18 release, are
-not in them. The Q3 and Q4 reports list the other 93 one by one, except
-two security policies merged after the Q4 report was published.
+not in them. The Q3 and Q4 reports list the other 94 one by one, except
+three security policies merged after the Q4 report was published.
+
+{{< monthbars series="pgloader, pg_auto_failover, pgcopydb"
+    label="Pull requests merged per month, January 2025 to December 2026, per project"
+    note="Pull requests merged per month, from GitHub. December 2026 runs to the 17th." >}}
+2025-01 | 0 | 3 | 0
+2025-02 | 0 | 3 | 4
+2025-03 | 0 | 0 | 0
+2025-04 | 0 | 5 | 2
+2025-05 | 0 | 0 | 0
+2025-06 | 1 | 0 | 0
+2025-07 | 0 | 0 | 0
+2025-08 | 0 | 0 | 0
+2025-09 | 0 | 0 | 0
+2025-10 | 0 | 0 | 0
+2025-11 | 0 | 1 | 0
+2025-12 | 0 | 0 | 0
+2026-01 | 0 | 0 | 0
+2026-02 | 0 | 0 | 0
+2026-03 | 0 | 0 | 0
+2026-04 | 0 | 0 | 0
+2026-05 | 0 | 0 | 16
+2026-06 | 49 | 0 | 59
+2026-07 | 7 | 47 | 2
+2026-08 | 0 | 3 | 0
+2026-09 | 1 | 3 | 0
+2026-10 | 0 | 5 | 17
+2026-11 | 0 | 0 | 2
+2026-12 | 1 | 5 | 1
+{{< /monthbars >}}
 
 ### pgloader: v4 on the JVM
 
@@ -198,6 +227,8 @@ or with two primaries:
   the new primary
   ([#1206](https://github.com/hapostgres/pg_auto_failover/pull/1206)).
 
+{{< image src="fig-failover-slot.svg" title="A failover-safe logical slot, driven by pg_auto_failover's existing orchestration." >}}
+
 The monitor's state machine is now a declarative table
 ([#1185](https://github.com/hapostgres/pg_auto_failover/pull/1185)), and
 `pg_autoctl inspect fsm mermaid` draws it
@@ -229,6 +260,8 @@ rewritten on SQLite. Most of the commits since then work on `pgcopydb follow`:
 - rows with `REPLICA IDENTITY FULL` are located by primary key when one
   exists ([#1076](https://github.com/dimitri/pgcopydb/pull/1076)).
 
+{{< image src="fig-pgcopydb-message.svg" title="pgcopydb replicates DDL as a logical decoding message, not through a queue table." >}}
+
 Merging about 200 pull requests in six months as a single maintainer
 comes from four things working together. A process: every change starts
 from a written analysis of the issue and a plan, and lands with a test that
@@ -252,7 +285,11 @@ server that speaks the Postgres replication protocol without a Postgres
 instance behind it. It serves `pg_basebackup` and streaming standbys from
 an archive directory. It is the first step towards disaster recovery in
 pg_auto_failover: base backups and WAL archives managed by the monitor, and
-a new region bootstrapped from archives instead of from a live standby.
+a new region bootstrapped from archives instead of from a live standby. The
+archiving design is drafted in
+[#1186](https://github.com/hapostgres/pg_auto_failover/pull/1186):
+
+{{< image src="fig-archiver.svg" title="The archiver in the design drafted in #1186: it streams WAL from the primary, keeps a WAL cache and base backups, and reports to the monitor." >}}
 
 The other items, with the issues they come from, are on the
 [roadmap page](https://oss.theartofpostgresql.com/roadmap/):
@@ -378,8 +415,8 @@ together, each for a part of the cost.
   a first reply across the three projects, as the
   [Q4 report's backlog table](https://oss.theartofpostgresql.com/letters/2026-q4/#everything-that-closed)
   shows.
-- pgloader and pgcopydb publish a security policy with private
-  vulnerability reporting. Only the current release and the development
+- pgloader, pgcopydb and pg_auto_failover publish a security policy with
+  private vulnerability reporting. Only the current release and the development
   branch are supported: fixes, security fixes included, land there.
 
 The AI tools are a maintenance cost, like CI runners and test machines.

@@ -1,0 +1,42 @@
+{{- /*
+  Stacked monthly columns. Params: series="a,b,c" (names, in stacking order
+  from the bottom), label (aria-label), note (markdown caption).
+  .Inner: one line per month, "YYYY-MM | n1 | n2 | n3".
+*/ -}}
+{{- $series := split (.Get "series") "," -}}
+{{- $rows := slice -}}{{- $max := 1 -}}
+{{- range split (strings.TrimSpace .Inner) "\n" -}}
+  {{- $l := strings.TrimSpace . -}}
+  {{- if $l -}}
+    {{- $f := split $l "|" -}}
+    {{- $vals := slice -}}{{- $sum := 0 -}}
+    {{- range after 1 $f -}}{{- $v := int (strings.TrimSpace .) -}}{{- $vals = $vals | append $v -}}{{- $sum = add $sum $v -}}{{- end -}}
+    {{- if gt $sum $max }}{{ $max = $sum }}{{ end -}}
+    {{- $rows = $rows | append (dict "month" (strings.TrimSpace (index $f 0)) "vals" $vals "sum" $sum) -}}
+  {{- end -}}
+{{- end -}}
+<figure class="monthbars" role="group" aria-label="{{ .Get "label" }}" style="--mb-n:{{ len $rows }}">
+  <div class="mb-plot">
+    {{- range $rows -}}
+    {{- $t := time (printf "%s-01" .month) -}}
+    {{- $tip := slice -}}{{- range $i, $v := .vals }}{{ $tip = $tip | append (printf "%s %d" (strings.TrimSpace (index $series $i)) $v) }}{{ end }}
+    <div class="mb-col" title="{{ $t.Format "January 2006" }}: {{ .sum }} ({{ delimit $tip ", " }})">
+      <span class="mb-stack" style="height:{{ div (mul .sum 100.0) $max }}%">
+        {{- if gt .sum 0 }}<span class="mb-total">{{ .sum }}</span>{{ end -}}
+        {{- range $i, $v := .vals }}{{ if gt $v 0 }}<i class="mb-s{{ $i }}" style="flex-grow:{{ $v }}"></i>{{ end }}{{ end -}}
+      </span>
+    </div>
+    {{- end }}
+  </div>
+  <div class="mb-axis">
+    {{- range $rows }}<span>{{ substr ((time (printf "%s-01" .month)).Format "Jan") 0 1 }}</span>{{ end -}}
+  </div>
+  <div class="mb-years">
+    {{- $years := slice -}}{{- range $rows }}{{ $years = $years | append (substr .month 0 4) }}{{ end -}}
+    {{- range $years | uniq }}{{ $y := . }}{{ $n := 0 }}{{ range $years }}{{ if eq . $y }}{{ $n = add $n 1 }}{{ end }}{{ end }}<span style="grid-column: span {{ $n }}">{{ $y }}</span>{{ end -}}
+  </div>
+  <figcaption>
+    <p class="mb-legend">{{ range $i, $s := $series }}<span class="mb-key mb-s{{ $i }}"></span>{{ strings.TrimSpace $s }} {{ end }}</p>
+    {{- with .Get "note" }}<p>{{ . | markdownify }}</p>{{ end }}
+  </figcaption>
+</figure>
