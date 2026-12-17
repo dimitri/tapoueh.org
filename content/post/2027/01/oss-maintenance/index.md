@@ -57,6 +57,12 @@ REFRESH:
 
 ## Where these projects come from
 
+These projects started in 2005, 2019 and 2021, each inside a company that
+needed it, or that had a customer who did: Dalibo, 2ndQuadrant France,
+Citus Data and Microsoft. Their history is also a history of who paid for
+the work, and of when that stopped. The timeline runs from today back to
+the first pgloader.
+
 {{< timeline >}}
 {{< milestone year="2026" title="Back on all three" >}}
 pgloader v4, rewritten on the JVM, merges in June. By December the three
