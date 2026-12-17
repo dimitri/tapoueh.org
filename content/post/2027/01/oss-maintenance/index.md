@@ -64,11 +64,17 @@ the work, and of when that stopped. The timeline runs from the first
 pgloader, in 2005, to today.
 
 {{< timeline >}}
-{{< milestone year="2005" title="pgloader in Python" >}}
-Rewritten from pgimport, a TCL tool by Jan Wieck, a PostgreSQL major
-contributor, to load CSV files into Postgres; the first ones came from
-Informix's `UNLOAD` command. I was on the board of Dalibo, and Dalibo's
-customers paid for the work.
+{{< milestone year="2005" title="pgloader in TCL" >}}
+pgimport, a TCL tool by Jan Wieck, a PostgreSQL major contributor, is
+imported as pgloader in March. I was on the board of Dalibo, and Dalibo's
+customers paid for the work that followed. The whole history is still in
+git, on the
+[pgloader-v2 branch](https://github.com/dimitri/pgloader/commits/pgloader-v2/).
+{{< /milestone >}}
+{{< milestone year="2006" title="pgloader in Python" >}}
+Version 2.0.2, in November, replaces the TCL code with Python, to load CSV
+files into Postgres. The first ones came from Informix's `UNLOAD` command,
+and Informix large objects were supported from the start.
 {{< /milestone >}}
 {{< milestone year="2011" title="pgextwlist" >}}
 Written for Heroku while I was at 2ndQuadrant, first committed in December:
