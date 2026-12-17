@@ -60,37 +60,15 @@ REFRESH:
 These projects started in 2005, 2019 and 2021, each inside a company that
 needed it, or that had a customer who did: Dalibo, 2ndQuadrant France,
 Citus Data and Microsoft. Their history is also a history of who paid for
-the work, and of when that stopped. The timeline runs from today back to
-the first pgloader.
+the work, and of when that stopped. The timeline runs from the first
+pgloader, in 2005, to today.
 
 {{< timeline >}}
-{{< milestone year="2026" title="Back on all three" >}}
-pgloader v4, rewritten on the JVM, merges in June. By December the three
-projects have merged 201 pull requests, and the funded maintenance program
-opens.
-{{< /milestone >}}
-{{< milestone year="2022–2024" title="The funding ends" >}}
-Funded work stops on pg_auto_failover at the end of 2022, and on pgcopydb at
-the end of 2024. Both stay in production where they were deployed, and
-their users keep opening issues.
-{{< /milestone >}}
-{{< milestone year="2021" title="pgcopydb" >}}
-Started at Microsoft in December, to move customer databases between
-Postgres services faster than `pg_dump | pg_restore` can.
-{{< /milestone >}}
-{{< milestone year="2019" title="pg_auto_failover" >}}
-Written at Citus Data and published in May, a few months after Microsoft
-acquired the company.
-{{< /milestone >}}
-{{< milestone year="2017" title="pgloader, unfunded" >}}
-pgloader has no funding of its own any more, and its maintenance moves to my
-free time, as described in 2018 in
-[Sustainable Open Source Development](/blog/2018/02/sustainable-open-source-development/).
-{{< /milestone >}}
-{{< milestone year="2014" title="pgloader: SQL Server" >}}
-[Redpill Linpro](https://www.redpill-linpro.com/) sponsors the SQL Server
-source for one of its customers' migrations, and it ships to every pgloader
-user.
+{{< milestone year="2005" title="pgloader in Python" >}}
+Rewritten from pgimport, a TCL tool by Jan Wieck, a PostgreSQL major
+contributor, to load CSV files into Postgres; the first ones came from
+Informix's `UNLOAD` command. I was on the board of Dalibo, and Dalibo's
+customers paid for the work.
 {{< /milestone >}}
 {{< milestone year="2013" title="pgloader in Common Lisp" >}}
 For Galaxya, a customer of 2ndQuadrant France, the company I co-founded: its
@@ -99,11 +77,33 @@ slow for. The goal becomes a whole MySQL database migrated to Postgres in a
 single command, as told at the time in
 [pgloader: what's next?](/blog/2013/01/pgloader-whats-next/).
 {{< /milestone >}}
-{{< milestone year="2005" title="pgloader in Python" >}}
-Rewritten from pgimport, a TCL tool by Jan Wieck, a PostgreSQL major
-contributor, to load CSV files into Postgres; the first ones came from
-Informix's `UNLOAD` command. I was on the board of Dalibo, and Dalibo's
-customers paid for the work.
+{{< milestone year="2014" title="pgloader: SQL Server" >}}
+[Redpill Linpro](https://www.redpill-linpro.com/) sponsors the SQL Server
+source for one of its customers' migrations, and it ships to every pgloader
+user.
+{{< /milestone >}}
+{{< milestone year="2017" title="pgloader, unfunded" >}}
+pgloader has no funding of its own any more, and its maintenance moves to my
+free time, as described in 2018 in
+[Sustainable Open Source Development](/blog/2018/02/sustainable-open-source-development/).
+{{< /milestone >}}
+{{< milestone year="2019" title="pg_auto_failover" >}}
+Written at Citus Data and published in May, a few months after Microsoft
+acquired the company.
+{{< /milestone >}}
+{{< milestone year="2021" title="pgcopydb" >}}
+Started at Microsoft in December, to move customer databases between
+Postgres services faster than `pg_dump | pg_restore` can.
+{{< /milestone >}}
+{{< milestone year="2022–2024" title="The funding ends" >}}
+Funded work stops on pg_auto_failover at the end of 2022, and on pgcopydb at
+the end of 2024. Both stay in production where they were deployed, and
+their users keep opening issues.
+{{< /milestone >}}
+{{< milestone year="2026" title="Back on all three" >}}
+pgloader v4, rewritten on the JVM, merges in June. By December the three
+projects have merged 201 pull requests, and the funded maintenance program
+opens.
 {{< /milestone >}}
 {{< /timeline >}}
 
