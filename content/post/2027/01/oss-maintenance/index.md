@@ -57,9 +57,9 @@ REFRESH:
 
 ## Where these projects come from
 
-These projects started in 2005, 2019 and 2021, each inside a company that
-needed it, or that had a customer who did: Dalibo, 2ndQuadrant France,
-Citus Data and Microsoft. Their history is also a history of who paid for
+These projects, and pgextwlist with them, started in 2005, 2011, 2019 and
+2021, each inside a company that needed it, or that had a customer who did:
+Dalibo, 2ndQuadrant, Citus Data and Microsoft. Their history is also a history of who paid for
 the work, and of when that stopped. The timeline runs from the first
 pgloader, in 2005, to today.
 
@@ -69,6 +69,12 @@ Rewritten from pgimport, a TCL tool by Jan Wieck, a PostgreSQL major
 contributor, to load CSV files into Postgres; the first ones came from
 Informix's `UNLOAD` command. I was on the board of Dalibo, and Dalibo's
 customers paid for the work.
+{{< /milestone >}}
+{{< milestone year="2011" title="pgextwlist" >}}
+Written for Heroku while I was at 2ndQuadrant, first committed in December:
+an extension that lets a user who is not a superuser run `CREATE EXTENSION`
+for a list of allowed extensions, so that a hosted Postgres service can
+offer extensions without giving out superuser access.
 {{< /milestone >}}
 {{< milestone year="2013" title="pgloader in Common Lisp" >}}
 For Galaxya, a customer of 2ndQuadrant France, the company I co-founded: its
