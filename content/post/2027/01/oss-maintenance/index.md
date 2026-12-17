@@ -57,7 +57,7 @@ REFRESH:
 
 ## Where these projects come from
 
-These projects, and pgextwlist with them, started in 2005, 2011, 2019 and
+These projects, and pgextwlist with them, started in 2005, 2011, 2018 and
 2021, each inside a company that needed it, or that had a customer who did:
 Dalibo, 2ndQuadrant, Citus Data and Microsoft. Their history is also a history of who paid for
 the work, and of when that stopped. The timeline runs from the first
@@ -93,9 +93,12 @@ pgloader has no funding of its own any more, and its maintenance moves to my
 free time, as described in 2018 in
 [Sustainable Open Source Development](/blog/2018/02/sustainable-open-source-development/).
 {{< /milestone >}}
+{{< milestone year="2018" title="citusha" >}}
+pg_auto_failover starts at Citus Data, under the name citusha.
+{{< /milestone >}}
 {{< milestone year="2019" title="pg_auto_failover" >}}
-Written at Citus Data and published in May, a few months after Microsoft
-acquired the company.
+Published as open source on May 2, under its new name, a few months after
+Microsoft acquired Citus Data.
 {{< /milestone >}}
 {{< milestone year="2021" title="pgcopydb" >}}
 Started at Microsoft in December, to move customer databases between
