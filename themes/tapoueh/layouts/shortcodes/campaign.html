@@ -1,0 +1,45 @@
+{{- /* A fund-a-feature progress bar, mirroring the widget on yesql.fr's
+       campaign pages. The figures are passed in, copied from yesql.fr's
+       data/campaigns/<slug>.toml, and `updated` dates them for the reader.
+
+       {{< campaign raised="7500" target="50000" threshold="30000"
+           backers="1" updated="2026-09-03" currency="EUR"
+           url="https://yesql.fr/en/campaigns/..." label="Back this" >}} */ -}}
+{{- $raised := float (.Get "raised") -}}
+{{- $target := float (.Get "target") -}}
+{{- $thresh := float (.Get "threshold") -}}
+{{- $backers := int (.Get "backers" | default "0") -}}
+{{- $cur := .Get "currency" | default "EUR" -}}
+{{- $url := .Get "url" -}}
+{{- $label := .Get "label" | default "See the campaign" -}}
+{{- if le $target 0.0 -}}{{- errorf "campaign shortcode: target must be > 0 in %s" .Position -}}{{- end -}}
+{{- /* Multiply by 100.0 before dividing, so the division is on floats. */ -}}
+{{- $pct := div (mul $raised 100.0) $target -}}
+{{- $pctT := math.Min (div (mul $thresh 100.0) $target) 100.0 -}}
+{{- $met := ge $raised $thresh -}}
+{{- $missing := math.Max (sub $thresh $raised) 0 -}}
+<figure class="campaign{{ if $met }} is-met{{ end }}">
+  <div class="campaign-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+       aria-valuenow="{{ math.Round (math.Min $pct 100.0) }}" aria-label="Funding progress">
+    <span class="campaign-fill" style="{{ printf "width:%.2f%%" (math.Min $pct 100.0) | safeCSS }}"></span>
+    <span class="campaign-threshold" style="{{ printf "left:%.2f%%" $pctT | safeCSS }}" aria-hidden="true"
+          title="Start threshold: {{ lang.FormatCurrency 0 $cur $thresh }}"></span>
+  </div>
+  <figcaption>
+    <p class="campaign-legend">
+      <strong>{{ lang.FormatCurrency 0 $cur $raised }}</strong>
+      raised of {{ lang.FormatCurrency 0 $cur $target }}
+      · {{ lang.FormatNumber 0 $pct }}%
+      · {{ $backers }} {{ if eq $backers 1 }}backer{{ else }}backers{{ end }}
+    </p>
+    <p class="campaign-note">
+      {{- if $met -}}
+        Start threshold of {{ lang.FormatCurrency 0 $cur $thresh }} reached: development is under way.
+      {{- else -}}
+        Development starts at {{ lang.FormatCurrency 0 $cur $thresh }}, {{ lang.FormatCurrency 0 $cur $missing }} to go.
+      {{- end -}}
+      {{ with .Get "updated" }} Figures as of {{ (time .) | time.Format "January 2, 2006" }}.{{ end }}
+    </p>
+    {{ with $url }}<p class="campaign-cta"><a href="{{ . }}">{{ $label }} →</a></p>{{ end }}
+  </figcaption>
+</figure>
