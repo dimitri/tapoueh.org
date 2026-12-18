@@ -428,7 +428,11 @@ This is how the SQL Server source was funded in its time, by one company.
 A campaign lets several companies that need the same feature fund it
 together, each for a part of the cost.
 
-## What this changes for users
+## What users can expect from here
+
+Whether or not your company funds the work, you run the same releases, file
+issues in the same public trackers, and read the same quarterly reports.
+What changes from here is how the maintenance work is organized:
 
 - Releases target a quarterly cadence, starting with pgcopydb v0.19;
   funding is what makes each cycle happen.
@@ -440,18 +444,20 @@ together, each for a part of the cost.
   [Q4 report's backlog table](https://oss.theartofpostgresql.com/letters/2026-q4/#everything-that-closed)
   shows.
 - pgloader, pgcopydb and pg_auto_failover publish a security policy with
-  private vulnerability reporting. Only the current release and the development
-  branch are supported: fixes, security fixes included, land there.
+  private vulnerability reporting. Only the current release and the
+  development branch are supported: fixes, security fixes included, land
+  there.
 
-The AI tools are a maintenance cost, like CI runners and test machines.
-What funding pays for is the part a tool does not do: reproducing an issue reported from production,
-deciding what a project does and does not do, reviewing every change,
-handling security reports, and answering for each release. The rules for
+The AI coding tools mentioned above are a maintenance cost, like CI
+runners and test machines. What funding pays for is the part a tool does
+not do: reproducing an issue reported from production, deciding what a
+project does and does not do, reviewing every change, handling security
+reports, and answering for each release. The rules for
 AI-assisted contributions are in
 [Funded Maintenance in the Age of AI](https://oss.theartofpostgresql.com/ai/).
 
 If your company runs one of these tools in production, the
 [roadmap](https://oss.theartofpostgresql.com/roadmap/) shows what is
 planned, and the [partner](https://oss.theartofpostgresql.com/partner/) and
-[members](https://yesql.fr/en/members/) pages explain how to take part. Questions
-go to [dim@tapoueh.org](mailto:dim@tapoueh.org).
+[members](https://yesql.fr/en/members/) pages explain how to take part.
+Questions go to [dim@tapoueh.org](mailto:dim@tapoueh.org).
