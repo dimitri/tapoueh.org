@@ -61,8 +61,8 @@ pgloader, pg_auto_failover and pgcopydb started in 2005, 2018 and 2021,
 each inside a company that needed it, or that had a customer who did:
 Dalibo, 2ndQuadrant, Citus Data and Microsoft. Their history is also a
 history of who paid for the work, and of when that stopped. The timeline
-runs from the first pgloader, in 2005, to today, with three smaller tools
-along the way: pgextwlist, pginstall and sqlfmt.
+runs from the first pgloader, in 2005, to today, with smaller tools and two
+features of PostgreSQL itself along the way.
 
 {{< timeline >}}
 {{< milestone year="2005" title="pgloader in TCL" >}}
@@ -77,6 +77,24 @@ Version 2.0.2, in November, replaces the TCL code with Python, to load CSV
 files into Postgres. The first ones came from Informix's `UNLOAD` command,
 and Informix large objects were supported from the start.
 {{< /milestone >}}
+{{< milestone year="2008" title="prefix" >}}
+[Prefix range matching](https://github.com/dimitri/prefix) for PostgreSQL,
+the kind of lookup telephony call routing depends on, written for Hi-Media
+and first committed in January, with Andrew Gierth's advice on the GiST
+index. Packaging it as a module is how I got into building
+`CREATE EXTENSION`.
+{{< /milestone >}}
+{{< milestone year="2009" title="preprepare" >}}
+[A companion to pgbouncer](https://github.com/dimitri/preprepare), written
+for another Hi-Media project: it prepares statements as soon as a server
+connection opens, so that applications can call `EXECUTE` through a
+connection pooler.
+{{< /milestone >}}
+{{< milestone year="2011" title="CREATE EXTENSION" >}}
+Released in PostgreSQL 9.1, sponsored by Hi-Media and 2ndQuadrant. Every
+extension since installs with one command, and pgextwlist and pginstall
+build on it.
+{{< /milestone >}}
 {{< milestone year="2011" title="pgextwlist" >}}
 Written for Heroku while I was at 2ndQuadrant, first committed in December:
 an extension that lets a user who is not a superuser run `CREATE EXTENSION`
@@ -89,6 +107,11 @@ migration away from MySQL has a downtime window the Python version is too
 slow for. The goal becomes a whole MySQL database migrated to Postgres in a
 single command, as told at the time in
 [pgloader: what's next?](/blog/2013/01/pgloader-whats-next/).
+{{< /milestone >}}
+{{< milestone year="2013" title="Event triggers" >}}
+Released in PostgreSQL 9.3, written on my own time with the support of
+2ndQuadrant France, my employer then. pgcopydb's DDL replication starts
+from an event trigger on the source.
 {{< /milestone >}}
 {{< milestone year="2014" title="pginstall" >}}
 [The PostgreSQL Extension Installer](https://github.com/dimitri/pginstall),
