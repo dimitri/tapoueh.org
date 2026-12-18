@@ -8,10 +8,22 @@
   if (!src) return;
   var db;
   try { db = JSON.parse(src.textContent); } catch (e) { return; }
+  // Site-relative URLs in the data assume the site is served from "/".
+  // When it is served under a prefix (a staged preview), the build rewrites
+  // href and src attributes but not this JSON: recover the prefix from this
+  // script's own URL, which lives at <prefix>/js/.
+  var me = document.currentScript || document.querySelector('script[src*="/js/linkpreview"]');
+  var prefix = me ? new URL(me.src, location.href).pathname.replace(/\/js\/[^/]*$/, '') : '';
+  function lookup(href) {
+    if (db[href]) return db[href];
+    if (prefix && href.indexOf(prefix + '/') === 0) return db[href.slice(prefix.length)];
+    return null;
+  }
   var links = [];
   document.querySelectorAll('main a[href]').forEach(function (a) {
-    var e = db[a.getAttribute('href')];
+    var e = lookup(a.getAttribute('href'));
     if (!e || !e.title) return;
+    if (e.img && e.img.charAt(0) === '/') e = Object.assign({}, e, { img: prefix + e.img });
     a.dataset.lpKind = e.kind || '';
     a.dataset.lpSite = e.site || '';
     a.dataset.lpTitle = e.title;
