@@ -57,11 +57,12 @@ REFRESH:
 
 ## Where these projects come from
 
-These projects, and pgextwlist with them, started in 2005, 2011, 2018 and
-2021, each inside a company that needed it, or that had a customer who did:
-Dalibo, 2ndQuadrant, Citus Data and Microsoft. Their history is also a history of who paid for
-the work, and of when that stopped. The timeline runs from the first
-pgloader, in 2005, to today.
+pgloader, pg_auto_failover and pgcopydb started in 2005, 2018 and 2021,
+each inside a company that needed it, or that had a customer who did:
+Dalibo, 2ndQuadrant, Citus Data and Microsoft. Their history is also a
+history of who paid for the work, and of when that stopped. The timeline
+runs from the first pgloader, in 2005, to today, with three smaller tools
+along the way: pgextwlist, pginstall and sqlfmt.
 
 {{< timeline >}}
 {{< milestone year="2005" title="pgloader in TCL" >}}
@@ -89,6 +90,16 @@ slow for. The goal becomes a whole MySQL database migrated to Postgres in a
 single command, as told at the time in
 [pgloader: what's next?](/blog/2013/01/pgloader-whats-next/).
 {{< /milestone >}}
+{{< milestone year="2014" title="pginstall" >}}
+[The PostgreSQL Extension Installer](https://github.com/dimitri/pginstall),
+first committed in February: a build farm that compiles extensions for each
+platform, a repository server, and an installer that fetches the right
+binary archive at `CREATE EXTENSION` time. Meant to go further than
+pgextwlist, it never took off: it was too hard to deploy, and its last
+commit is from 2016. Postgres has many more
+extensions today, and a rewrite of the prototype with modern tooling is the
+kind of work this initiative could bring back.
+{{< /milestone >}}
 {{< milestone year="2014" title="pgloader: SQL Server" >}}
 [Redpill Linpro](https://www.redpill-linpro.com/) sponsors the SQL Server
 source for one of its customers' migrations, and it ships to every pgloader
@@ -114,6 +125,11 @@ Postgres services faster than `pg_dump | pg_restore` can.
 Funded work stops on pg_auto_failover at the end of 2022, and on pgcopydb at
 the end of 2024. Both stay in production where they were deployed, and
 their users keep opening issues.
+{{< /milestone >}}
+{{< milestone year="2026" title="sqlfmt" >}}
+A `gofmt`-style formatter for PostgreSQL SQL, first committed in August and
+[introduced here](/blog/2026/08/introducing-sqlfmt-an-sql-gofmt-style-formatter/)
+the same month.
 {{< /milestone >}}
 {{< milestone year="2026" title="Back on all three" >}}
 pgloader v4, rewritten on the JVM, merges in June. By December the three
