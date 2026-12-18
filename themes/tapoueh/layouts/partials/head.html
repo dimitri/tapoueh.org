@@ -28,7 +28,20 @@
   <meta property="og:description" content="{{ $desc | plainify | chomp | truncate 160 }}">
   <meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">
   <meta property="og:url" content="{{ .Permalink }}">
+  {{- /* Share image: ogImage in front matter, a page resource name
+         (e.g. "og.png", 1200x627) or a site path. */}}
+  {{- $og := "" }}
+  {{- with .Params.ogImage }}
+    {{- with $.Resources.GetMatch . }}{{ $og = .Permalink }}{{ else }}{{ $og = . | absURL }}{{ end }}
+  {{- end }}
+  {{- with $og }}
+  <meta property="og:image" content="{{ . }}">
+  <meta property="og:image:alt" content="{{ $.Title }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="{{ . }}">
+  {{- else }}
   <meta name="twitter:card" content="summary">
+  {{- end }}
   {{ with .Site.Params.twitter }}<meta name="twitter:creator" content="@{{ . }}">{{ end }}
 
   {{/* Analytics: set plausibleDomain in config.toml [params] to enable. */}}

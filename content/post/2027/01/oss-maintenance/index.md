@@ -5,6 +5,7 @@ draft     = true
 tags      = ["PostgreSQL", "Open Source", "pgloader", "pgcopydb", "pg_auto_failover", "Funding"]
 categories = ["PostgreSQL", "Projects"]
 thumbnailImage = "/img/funded-maintenance.svg"
+ogImage   = "og.png"
 linkpreviews = true
 +++
 
