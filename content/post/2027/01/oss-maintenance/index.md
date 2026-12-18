@@ -398,7 +398,16 @@ the scope:
 - documentation for Oracle to Postgres migrations.
 
 Porting PL/SQL code to PL/pgSQL is a different kind of work, and is left
-out of this scope.
+out of this scope. Translating code from one language to another is a
+compiler's job: the PL/SQL source is parsed into an intermediate
+representation, and PL/pgSQL is generated from it, with Oracle packages,
+package variables and `OUT` parameters each needing a translation of their
+own. I started that work in 2015 with
+[plconvert](https://github.com/dimitri/plconvert), a PL/SQL parser and
+converter written in Common Lisp, dormant since 2018. The campaign page
+says PL/SQL porting gets its own campaign if there is demand for it, and
+that campaign would start by porting plconvert to Clojure, next to pgloader
+v4.
 
 The campaign has a target that funds the whole scope, and a lower
 threshold. Below the threshold, development does not start and pledges are
