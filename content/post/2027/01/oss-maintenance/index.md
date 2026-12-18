@@ -92,13 +92,12 @@ single command, as told at the time in
 {{< /milestone >}}
 {{< milestone year="2014" title="pginstall" >}}
 [The PostgreSQL Extension Installer](https://github.com/dimitri/pginstall),
-first committed in February: a build farm that compiles extensions for each
-platform, a repository server, and an installer that fetches the right
-binary archive at `CREATE EXTENSION` time. Meant to go further than
-pgextwlist, it never took off: it was too hard to deploy, and its last
-commit is from 2016. Postgres has many more
-extensions today, and a rewrite of the prototype with modern tooling is the
-kind of work this initiative could bring back.
+made for Heroku and first committed in February: a build farm that compiles
+extensions for each platform, a repository server, and an installer that
+fetches the right binary archive at `CREATE EXTENSION` time. The prototype
+has been quiet since 2016. Postgres has many more extensions today, and a
+rewrite with modern tooling is the kind of work this initiative could bring
+back.
 {{< /milestone >}}
 {{< milestone year="2014" title="pgloader: SQL Server" >}}
 [Redpill Linpro](https://www.redpill-linpro.com/) sponsors the SQL Server
