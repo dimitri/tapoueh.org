@@ -4,7 +4,7 @@ date      = "2026-12-22T15:00:00+0100"
 draft     = true
 tags      = ["PostgreSQL", "Open Source", "pgloader", "pgcopydb", "pg_auto_failover", "Funding"]
 categories = ["PostgreSQL", "Projects"]
-icon      = "🛠️"
+thumbnailImage = "/img/funded-maintenance.svg"
 linkpreviews = true
 +++
 
