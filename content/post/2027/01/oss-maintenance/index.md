@@ -109,8 +109,8 @@ single command, as told at the time in
 [pgloader: what's next?](/blog/2013/01/pgloader-whats-next/).
 {{< /milestone >}}
 {{< milestone year="2013" title="Event triggers" >}}
-Released in PostgreSQL 9.3, written on my own time with the support of
-2ndQuadrant France, my employer then. pgcopydb's DDL replication starts
+Released in PostgreSQL 9.3, written on my own time, with 2ndQuadrant
+France backing the work. pgcopydb's DDL replication starts
 from an event trigger on the source.
 {{< /milestone >}}
 {{< milestone year="2014" title="pginstall" >}}
