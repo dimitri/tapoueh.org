@@ -115,9 +115,11 @@ from an event trigger on the source.
 {{< /milestone >}}
 {{< milestone year="2014" title="pginstall" >}}
 [The PostgreSQL Extension Installer](https://github.com/dimitri/pginstall),
-made for Heroku and first committed in February: a build farm that compiles
-extensions for each platform, a repository server, and an installer that
-fetches the right binary archive at `CREATE EXTENSION` time. The prototype
+made for Heroku and first committed in February. It works like
+`apt install` for Postgres extensions, with your own managed repository and
+federation between repositories: a build farm compiles extensions for each
+platform, a repository server publishes them, and an installer fetches the
+right binary archive at `CREATE EXTENSION` time. The prototype
 has been quiet since 2016. Postgres has many more extensions today, and a
 rewrite with modern tooling is the kind of work this initiative could bring
 back.
