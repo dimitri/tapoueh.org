@@ -371,8 +371,8 @@ pgBackRest for their own products and customers, and every release since
 then names them.
 
 The same idea funds pgloader, pgcopydb, pg_auto_failover and a fourth
-tool, pgextwlist. Christoph Berg has maintained pgextwlist for years, up to
-its 1.20 release in July: thank you, Christoph. For pgextwlist, the funding
+tool, pgextwlist. Christoph Berg, now at CYBERTEC, has maintained
+pgextwlist for years, up to its 1.20 release in July: thank you, Christoph. For pgextwlist, the funding
 is what lets me come back and help with the project. Two kinds of contracts
 make up the funding:
 
