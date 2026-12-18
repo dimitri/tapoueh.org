@@ -1,6 +1,6 @@
 +++
 title     = "Maintaining pgloader, pgcopydb and pg_auto_failover Without an Employer"
-date      = "2027-01-12T15:00:00+0100"
+date      = "2026-12-22T15:00:00+0100"
 draft     = true
 tags      = ["PostgreSQL", "Open Source", "pgloader", "pgcopydb", "pg_auto_failover", "Funding"]
 categories = ["PostgreSQL", "Projects"]
@@ -28,7 +28,13 @@ funding on its own: Oracle support in pgloader, asked for since 2015.
 <!--toc-->
 
 <!--
-DRAFT, 2026-12-17. Numbers are from GitHub on 2026-12-17, and agree with
+DRAFT. PUBLICATION: Tuesday 2026-12-22, 15:00 CET (decided 2026-12-18).
+First of a series; the release posts carry the calls to action, in the
+order the releases are ready (targets, never announced): pgcopydb v0.19
+around Jan 12, pgloader v4 and the Oracle campaign around Jan 26,
+pg_auto_failover 2.3 with pg_walserver around Feb 9.
+
+Numbers are from GitHub on 2026-12-17, and agree with
 the oss.theartofpostgresql.com pages and the Q4 report published that day.
 Refresh them the day before publication (commands at the end of this
 comment); the response-time table is copied from the oss home page.
@@ -37,8 +43,9 @@ DECIDED 2026-12-18: no funding results (this is the public launch of
 the program); the "how ~200 PRs got merged" paragraph stays generic about
 AI tools and names no vendor.
 
-PREREQUISITES before publication:
-  - pgcopydb v0.19 is tagged, so the post links a release, not a branch;
+PREREQUISITES before publication (on 2026-12-21):
+  - the link-preview data is refreshed, so GitHub badges are current:
+    python3 -I tools/linkpreviews.py content/post/2027/01/oss-maintenance/index.md
   - the Oracle campaign figures in the campaign shortcode call match
     yesql.fr data/campaigns/oracle-pgloader-v4.toml (raised, backers,
     updated);
@@ -504,3 +511,8 @@ If your company runs one of these tools in production, the
 planned, and the [partner](https://oss.theartofpostgresql.com/partner/) and
 [members](https://yesql.fr/en/members/) pages explain how to take part.
 Questions go to [dim@tapoueh.org](mailto:dim@tapoueh.org).
+
+The next articles here follow each project as its release ships, starting
+with pgcopydb v0.19, then pgloader v4 and pg_auto_failover with
+pg_walserver. The [RSS feed](/index.xml) and the newsletter below are the
+ways to follow along.
