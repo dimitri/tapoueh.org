@@ -17,9 +17,10 @@ option, and pgloader has been migrating MySQL, SQL Server and SQLite
 databases to Postgres since 2013.
 
 All three were paid work when they started. Today none of them is, and
-the issue trackers show what that does to a project: while the work was
-funded, 69% to 95% of the issues opened by outside contributors got a reply
-from a maintainer within a week; in recent years, 10% to 13% do.
+the issue trackers show the difference: while the work was funded, 69% to
+95% of the issues opened by outside contributors got a reply from a
+maintainer within a week; in recent years, maintained best effort, 10% to
+13% do.
 Since June 2026 the three repositories merged 202 pull requests, against 35
 in the seventeen months before. Here is what changed in each project, how
 the work can be funded from now on, and the first feature put up for
@@ -138,7 +139,7 @@ back.
 source for one of its customers' migrations, and it ships to every pgloader
 user.
 {{< /milestone >}}
-{{< milestone year="2017" title="pgloader, unfunded" >}}
+{{< milestone year="2017" title="pgloader, best effort" >}}
 pgloader has no funding of its own any more, and its maintenance moves to my
 free time, as described in 2018 in
 [Sustainable Open Source Development](/blog/2018/02/sustainable-open-source-development/).
@@ -186,12 +187,12 @@ reply from a maintainer within seven days:
 
 {{< replychart >}}
 pg_auto_failover | Funded, to end of 2022 | 69 | 76 | funded
-                 | Unfunded, since 2023   | 11 | 8  | unfunded
+                 | Best effort, since 2023 | 11 | 8  | unfunded
 pgcopydb         | Funded, to end of 2024 | 76 | 86 | funded
-                 | Unfunded, since 2025   | 13 | 36 | unfunded
+                 | Best effort, since 2025 | 13 | 36 | unfunded
 pgloader         | Funded, 2012–2016      | 95 | 97 | funded
-                 | Unfunded, 2017–2020    | 73 | 75 | mid
-                 | Unfunded, since 2021   | 10 | 26 | unfunded
+                 | Best effort, 2017–2020 | 73 | 75 | mid
+                 | Best effort, since 2021 | 10 | 26 | unfunded
 {{< /replychart >}}
 
 These rates were computed from the GitHub API on December 17, 2026. The
@@ -326,8 +327,7 @@ rewritten on SQLite. Most of the commits since then work on `pgcopydb follow`:
 
 {{< image src="fig-pgcopydb-message.svg" title="pgcopydb replicates DDL as a logical decoding message, not through a queue table." >}}
 
-Merging about 200 pull requests in six months as a single maintainer
-comes from four things working together. A process: every change starts
+Merging about 200 pull requests in six months comes from four things working together. A process: every change starts
 from a written analysis of the issue and a plan, and lands with a test that
 reproduces the problem. A CI that can be trusted: the pg_auto_failover
 suite replays failover scenarios one transition at a time, and the pgcopydb
@@ -394,9 +394,9 @@ make up the funding:
   directory. The contracts are annual.
 - **Many single sponsoring contracts.** A
   [member](https://yesql.fr/en/members/) is a company that runs one of the
-  tools in its own production. Depending on the tier, its issues get a
-  written first assessment within 5 business days, also a target, ahead of
-  the public queue, and it has a say in the roadmap. The contracts are
+  tools in its own production. Depending on the tier, it gets an earlier
+  look at its issues, with a written first assessment within 5 business
+  days, also a target, and a say in the roadmap. The contracts are
   monthly or annual.
 
 The difference is who the contract speaks for: a partner for its customer
@@ -483,12 +483,17 @@ together, each for a part of the cost.
 
 Whether or not your company funds the work, you run the same releases, file
 issues in the same public trackers, and read the same quarterly reports.
-What changes from here is how the maintenance work is organized:
+What changes from here is how the maintenance work is organized, and these
+practices apply to everyone, funded or not:
 
 - Releases target a quarterly cadence, starting with pgcopydb v0.19;
   funding is what makes each cycle happen.
 - Security reports and data-loss bugs go first, for everyone, whatever the
-  funding. Funded tiers come next, and the public queue last.
+  funding. Funded tiers get an earlier look at their issues; everyone else
+  is handled in the public queue, best effort.
+- A setup that used to work and stops working, with a new PostgreSQL major
+  version or a new operating system, is looked at whether its project is
+  funded or not. The quarterly reports show which projects were worked on.
 - Outside contributions are triaged before each release. On December 17,
   172 issues and pull requests from outside contributors were waiting for
   a first reply across the three projects, as the
