@@ -344,7 +344,7 @@ a new region bootstrapped from archives instead of from a live standby. The
 archiving design is drafted in
 [#1186](https://github.com/hapostgres/pg_auto_failover/pull/1186):
 
-{{< image src="fig-archiver.svg" title="The archiver in the design drafted in #1186: it streams WAL from the primary, keeps a WAL cache and base backups, and reports to the monitor." >}}
+{{< image src="fig-walserver-dr.svg" title="The archiver receives the primary's WAL and keeps base backups; pg_walserver serves both to a standby in a new region. Design under review in #1186 and #1193." >}}
 
 The other items, with the issues they come from, are on the
 [roadmap page](https://oss.theartofpostgresql.com/roadmap/):
