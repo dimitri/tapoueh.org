@@ -1,0 +1,27 @@
+{{- /* Link-preview data for pages with linkpreviews = true, read by
+       assets/js/linkpreview.js and matched to links by their href.
+       External links: data/linkpreviews.json, from tools/linkpreviews.py.
+       Links to this site's posts: the post itself. */ -}}
+{{- $db := site.Data.linkpreviews | default dict -}}
+{{- $m := dict -}}
+{{- range findRE `\]\(([^)\s]+)\)` .RawContent -}}
+  {{- $u := strings.TrimSuffix ")" (strings.TrimPrefix "](" .) -}}
+  {{- with index $db $u -}}
+    {{- $e := dict "kind" .kind "site" .site "title" .title "desc" (.desc | default "") "meta" (.meta | default "") "badge" (.badge | default "") "asof" (.asof | default "") -}}
+    {{- with .image -}}{{- with resources.Get . -}}
+      {{- $e = merge $e (dict "img" (.Resize "640x webp q78").RelPermalink) -}}
+    {{- end -}}{{- end -}}
+    {{- $m = merge $m (dict $u $e) -}}
+  {{- else -}}
+    {{- if hasPrefix $u "/" -}}
+      {{- $path := index (split $u "#") 0 -}}
+      {{- with index (where site.RegularPages "RelPermalink" $path) 0 -}}
+        {{- $m = merge $m (dict $u (dict "kind" "post" "site" "tapoueh.org" "title" .Title "desc" (.Summary | plainify | htmlUnescape | truncate 240) "meta" (printf "%s · %d min read" (.Date.Format "January 2, 2006") .ReadingTime))) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+<script type="application/json" id="lp-data">{{ $m | jsonify | safeJS }}</script>
+{{- with resources.Get "js/linkpreview.js" }}{{ with . | minify | fingerprint }}
+<script defer src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>
+{{- end }}{{ end }}

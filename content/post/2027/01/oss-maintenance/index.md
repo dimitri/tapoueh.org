@@ -5,6 +5,7 @@ draft     = true
 tags      = ["PostgreSQL", "Open Source", "pgloader", "pgcopydb", "pg_auto_failover", "Funding"]
 categories = ["PostgreSQL", "Projects"]
 icon      = "🛠️"
+linkpreviews = true
 +++
 
 pgloader, pgcopydb and pg_auto_failover move data into Postgres, copy it
