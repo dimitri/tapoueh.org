@@ -1,7 +1,7 @@
 +++
 title     = "Maintaining pgloader, pgcopydb and pg_auto_failover Without an Employer"
-date      = "2026-12-22T15:00:00+0100"
-draft     = true
+date      = "2026-12-22T13:47:00+0100"
+draft     = false
 tags      = ["PostgreSQL", "Open Source", "pgloader", "pgcopydb", "pg_auto_failover", "Funding"]
 categories = ["PostgreSQL", "Projects"]
 thumbnailImage = "/img/funded-maintenance.svg"
@@ -28,42 +28,6 @@ funding on its own: Oracle support in pgloader, asked for since 2015.
 
 <!--more-->
 <!--toc-->
-
-<!--
-DRAFT. PUBLICATION: Tuesday 2026-12-22, 15:00 CET (decided 2026-12-18).
-First of a series; the release posts carry the calls to action, in the
-order the releases are ready (targets, never announced): pgcopydb v0.19
-around Jan 12, pgloader v4 and the Oracle campaign around Jan 26,
-pg_auto_failover 2.3 with pg_walserver around Feb 9.
-
-Numbers are from GitHub on 2026-12-17, and agree with
-the oss.theartofpostgresql.com pages and the Q4 report published that day.
-Refresh them the day before publication (commands at the end of this
-comment); the response-time table is copied from the oss home page.
-
-DECIDED 2026-12-18: no funding results (this is the public launch of
-the program); the "how ~200 PRs got merged" paragraph stays generic about
-AI tools and names no vendor.
-
-PREREQUISITES before publication (on 2026-12-21):
-  - the link-preview data is refreshed, so GitHub badges are current:
-    python3 -I tools/linkpreviews.py content/post/2027/01/oss-maintenance/index.md
-  - the Oracle campaign figures in the campaign shortcode call match
-    yesql.fr data/campaigns/oracle-pgloader-v4.toml (raised, backers,
-    updated);
-  - the monthly chart in "Since June" is refreshed (gh pr list, mergedAt
-    bucketed by month);
-  - the "172 waiting" figure matches the latest quarterly report;
-  - the pgBackRest paragraph still matches pgbackrest.org/news.html.
-
-This comment sits below the summary marker so the RSS feed (what Planet
-PostgreSQL syndicates) never carries it; delete it before publishing.
-
-REFRESH:
-  gh pr list -R <repo> --state merged --search "merged:2026-06-01..<date>" -L 500 --json number --jq length
-  gh issue list -R <repo> --state closed --search "closed:2026-06-01..<date>" -L 1000 --json number --jq length
-  gh api repos/<repo>/compare/<last-tag>...main --jq .ahead_by
--->
 
 ## Where these projects come from
 
